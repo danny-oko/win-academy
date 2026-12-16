@@ -93,7 +93,7 @@ export default function HomePageClient({ featuredCourses, session, inPersonProgr
       },
       "contactPoint": {
         "@type": "ContactPoint",
-        "telephone": "+976-11-123456",
+        "telephone": "+976-9016-6060",
         "contactType": "customer service",
         "email": "info@winacademy.mn"
       },
@@ -236,7 +236,7 @@ export default function HomePageClient({ featuredCourses, session, inPersonProgr
               {/* Text content with enhanced visibility on mobile/tablet */}
               <div className="lg:bg-transparent bg-white/90 dark:bg-black/80 backdrop-blur-sm rounded-xl p-6 lg:p-0 lg:backdrop-blur-none lg:bg-transparent">
                 <h1
-                  className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-foreground mb-4 leading-tight break-words"
+                  className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-foreground mb-4 leading-tight break-words"
                   dangerouslySetInnerHTML={{ __html: t("home.hero.title") }}
                 />
 
@@ -545,7 +545,7 @@ export default function HomePageClient({ featuredCourses, session, inPersonProgr
                 </div>
                 <div className="flex items-center space-x-3 group">
                   <span className="text-[#FF344A] transition-transform duration-300 group-hover:scale-110">📞</span>
-                  <span className="text-foreground">+976-9668-0707, +976-9016-6060</span>
+                  <span className="text-foreground">{academyContact.phones.join(", ")}</span>
                 </div>
                 <div className="flex items-center space-x-3 group">
                   <span className="text-[#FF344A] transition-transform duration-300 group-hover:scale-110">✉️</span>

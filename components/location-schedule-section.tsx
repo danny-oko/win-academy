@@ -73,7 +73,7 @@ export function LocationScheduleSection() {
                   <div>
                     <h3 className="font-semibold text-gray-900">Холбоо барих / Contact</h3>
                     <p className="text-gray-600">
-                      Утас: 9016-6060
+                      Утас: 9016-6060, 9098-6060, 8811-8029
                       <br />
                       И-мэйл: info@winacademy.mn
                     </p>

@@ -84,7 +84,7 @@ export const translations = {
         location: "Pearl Tower B Corpus",
         floor: "11th Floor, Room 1101",
         city: "Ulaanbaatar, Mongolia",
-        phone: "9016-6060, 9668-0707",
+        phone: "9016-6060, 9098-6060, 8811-8029",
         email: "hello@winacademy.mn",
       },
     },
@@ -272,7 +272,7 @@ export const translations = {
     // Home page
     home: {
       hero: {
-        title: "Суралц. <span style='color: #FF344A;'>Бүтээ.</span> Ажилд ор.",
+        title: "Суралц. <span class='italic text-[#FF344A]'>Бүтээ.</span> Ажилд ор.",
         subtitle: "Маркетинг, дизайн, AI-ийн практик ур чадвараар өөрийгөө хөгжүүл. Монголын тэргүүлэгч дижитал мэргэжлийн академид нэгдээрэй.",
         motto: "Дижитал маркетинг, борлуулалт, график дизайн, хиймэл оюуны хамгийн шинэлэг хөтөлбөрүүд",
         studentsHired: "Ажилд орсон сурагчид:",
@@ -327,7 +327,7 @@ export const translations = {
         location: "Pearl Tower B Corpus",
         floor: "11 давхарт 1101 тоот",
         city: "Улаанбаатар, Монгол",
-        phone: "9016-6060, 9668-0707",
+        phone: "9016-6060, 9098-6060, 8811-8029",
         email: "hello@winacademy.mn",
       },
     },
