@@ -98,6 +98,8 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData()
     const file = formData.get('file') as File
     const folder = formData.get('folder') as string || 'course-thumbnails'
+    // preserve=true: зургийг тайрахгүй, харьцааг нь хадгалан хамгийн ихдээ 1920px болгоно (бүтээл, мэдээний зураг)
+    const preserve = formData.get('preserve') === 'true'
 
     console.log('Form data parsed:', {
       hasFile: !!file,
@@ -148,9 +150,9 @@ export async function POST(request: NextRequest) {
         {
           folder: folder,
           resource_type: 'image',
-          width: 800,
-          height: 600,
-          crop: 'fill',
+          ...(preserve
+            ? { width: 1920, height: 1920, crop: 'limit' }
+            : { width: 800, height: 600, crop: 'fill' }),
           quality: 'auto',
           fetch_format: 'auto'
         },

@@ -140,7 +140,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               </div>
               
               {/* Admin Navigation */}
-                                   <nav className="flex space-x-6">
+                                   <nav className="flex space-x-2 xl:space-x-6 overflow-x-auto">
                        <a 
                          href="/admin" 
                          className={`px-3 py-2 rounded-md text-sm font-medium ${
@@ -181,6 +181,26 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                          }`}
                        >
                          Захиалгууд
+                       </a>
+                       <a 
+                         href="/admin/posts" 
+                         className={`px-3 py-2 rounded-md text-sm font-medium ${
+                           pathname?.startsWith("/admin/posts") 
+                             ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
+                             : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
+                         }`}
+                       >
+                         Бүтээл, мэдээ
+                       </a>
+                       <a 
+                         href="/admin/resources" 
+                         className={`px-3 py-2 rounded-md text-sm font-medium ${
+                           pathname?.startsWith("/admin/resources") 
+                             ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
+                             : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
+                         }`}
+                       >
+                         PDF материал
                        </a>
 
                      </nav>

@@ -21,6 +21,10 @@ export const translations = {
       careers: "Careers",
       navigation: "Navigation",
       contacts: "Contacts",
+      inPerson: "In-person",
+      news: "Works & News",
+      resources: "Free resources",
+      about: "About",
     },
     // Home page
     home: {
@@ -260,6 +264,10 @@ export const translations = {
       careers: "Карьер",
       navigation: "Хөтөч",
       contacts: "Холбоо барих",
+      inPerson: "Танхимын сургалт",
+      news: "Бүтээл ба мэдээ",
+      resources: "Үнэгүй материал",
+      about: "Бидний тухай",
     },
     // Home page
     home: {

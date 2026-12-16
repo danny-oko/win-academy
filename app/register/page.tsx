@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -11,6 +11,13 @@ import Logo from "@/components/logo"
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Eye, EyeOff } from "lucide-react"
+
+// Бүртгүүлсний дараа буцах хуудас (ж: /resources). Зөвхөн сайтын дотоод зам зөвшөөрнө.
+function getCallbackUrl() {
+  if (typeof window === "undefined") return "/dashboard"
+  const cb = new URLSearchParams(window.location.search).get("callbackUrl") || ""
+  return cb.startsWith("/") && !cb.startsWith("//") ? cb : "/dashboard"
+}
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -25,6 +32,12 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
+  const [loginHref, setLoginHref] = useState("/login")
+
+  useEffect(() => {
+    const cb = getCallbackUrl()
+    if (cb !== "/dashboard") setLoginHref(`/login?callbackUrl=${encodeURIComponent(cb)}`)
+  }, [])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target
@@ -118,7 +131,7 @@ export default function RegisterPage() {
         if (result?.error) {
           setErrors({ general: "Бүртгэл амжилттай боловч нэвтрэх амжилтгүй. Нэвтрэхийг оролдоно уу." })
         } else {
-          router.push('/dashboard')
+          router.push(getCallbackUrl())
         }
       } else {
         // Handle specific error cases
@@ -138,7 +151,7 @@ export default function RegisterPage() {
   const handleGoogleSignUp = async () => {
     try {
       await signIn("google", {
-        callbackUrl: "/dashboard",
+        callbackUrl: getCallbackUrl(),
       })
     } catch (error) {
       setErrors({ general: "Google-аар бүртгүүлэх амжилтгүй. Дахин оролдоно уу." })
@@ -327,7 +340,7 @@ export default function RegisterPage() {
 
           <p className="text-center text-sm text-muted-foreground">
             Бүртгэл байгаа юу?{" "}
-            <Link href="/login" className="text-[#FF344A] hover:underline font-medium">
+            <Link href={loginHref} className="text-[#FF344A] hover:underline font-medium">
               Нэвтрэх
             </Link>
           </p>

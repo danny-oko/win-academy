@@ -107,6 +107,7 @@ export async function POST(request: NextRequest) {
           'qpay_purchase'
         )
 
+        console.log('[qpay]', {
           correlationId,
           userId: invoice.userId,
           courseId: invoice.courseId,
@@ -114,6 +115,7 @@ export async function POST(request: NextRequest) {
         })
 
       } catch (accessError) {
+        console.error('[qpay]', {
           correlationId,
           error: accessError instanceof Error ? accessError.message : 'Unknown error',
           userId: invoice.userId,
@@ -124,6 +126,7 @@ export async function POST(request: NextRequest) {
         // The payment is still valid, access can be granted manually
       }
 
+      console.log('[qpay]', {
         correlationId,
         invoiceId: invoice._id,
         paymentId: actualPaymentId,
@@ -139,6 +142,7 @@ export async function POST(request: NextRequest) {
       })
 
     } catch (qpayError) {
+      console.error('[qpay]', {
         correlationId,
         error: qpayError instanceof Error ? qpayError.message : 'Unknown error',
         invoice_id
@@ -153,6 +157,7 @@ export async function POST(request: NextRequest) {
     }
 
   } catch (error) {
+    console.error('[qpay]', {
       correlationId,
       error: error instanceof Error ? error.message : 'Unknown error',
       stack: error instanceof Error ? error.stack : undefined

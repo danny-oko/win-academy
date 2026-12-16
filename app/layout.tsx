@@ -10,7 +10,7 @@ import "./admin-hide.css"
 import type { Metadata } from 'next'
 
 const montserrat = Montserrat({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
   display: "swap",
   variable: "--font-montserrat",
 })

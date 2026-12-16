@@ -17,6 +17,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
+const navItems = [
+  { href: "/", key: "nav.home" },
+  { href: "/courses", key: "nav.courses" },
+  { href: "/in-person", key: "nav.inPerson" },
+  { href: "/news", key: "nav.news" },
+  { href: "/resources", key: "nav.resources" },
+  { href: "/about", key: "nav.about" },
+]
+
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -115,24 +124,26 @@ export default function Navbar() {
             <Logo size="lg" showText={false} />
 
             {/* Navigation Links - closer to logo */}
-            <div className="hidden md:flex items-center space-x-6">
-              <Link
-                href="/"
-                className="text-gray-900 dark:text-white hover:text-[#FF344A] transition-colors duration-200 font-medium"
-              >
-                {t("nav.home")}
-              </Link>
-              <Link
-                href="/courses"
-                className="text-gray-900 dark:text-white hover:text-[#FF344A] transition-colors duration-200 font-medium"
-              >
-                {t("nav.courses")}
-              </Link>
+            <div className="hidden lg:flex items-center space-x-5 xl:space-x-6">
+              {navItems.map((item) => {
+                const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href)
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`text-sm xl:text-base font-medium whitespace-nowrap transition-colors duration-200 hover:text-[#FF344A] ${
+                      active ? "text-[#FF344A]" : "text-gray-900 dark:text-white"
+                    }`}
+                  >
+                    {t(item.key)}
+                  </Link>
+                )
+              })}
             </div>
           </div>
 
           {/* Right - User Controls - more gathered and left-sided */}
-          <div className="hidden md:flex items-center space-x-3">
+          <div className="hidden lg:flex items-center space-x-3">
             <Button
               variant="ghost"
               size="icon"
@@ -188,7 +199,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center relative z-[80]">
+          <div className="lg:hidden flex items-center relative z-[80]">
             <Button
               variant="ghost"
               size="icon"
@@ -208,46 +219,39 @@ export default function Navbar() {
         {/* Mobile Menu Backdrop */}
         {isMobileMenuOpen && (
           <div 
-            className="fixed inset-0 bg-black/20 dark:bg-black/40 z-[45] md:hidden"
+            className="fixed inset-0 bg-black/20 dark:bg-black/40 z-[45] lg:hidden"
             onClick={() => setIsMobileMenuOpen(false)}
           />
         )}
 
         {/* Mobile Menu Dropdown */}
         <div 
-          className={`block md:hidden fixed top-16 right-0 h-[calc(100vh-4rem)] w-80 max-w-[85vw] z-[50] bg-white dark:!bg-black border-l border-gray-200 dark:!border-gray-800 shadow-2xl transition-all duration-300 ease-in-out transform ${
+          className={`block lg:hidden fixed top-16 right-0 h-[calc(100vh-4rem)] w-80 max-w-[85vw] z-[50] bg-white dark:!bg-black border-l border-gray-200 dark:!border-gray-800 shadow-2xl transition-all duration-300 ease-in-out transform ${
             isMobileMenuOpen 
               ? 'opacity-100 translate-x-0' 
               : 'opacity-0 translate-x-full pointer-events-none'
           }`}
         >
-            <div className="px-6 py-8 h-full flex flex-col">
+            <div className="px-6 py-6 h-full flex flex-col overflow-y-auto">
             {/* Mobile Menu Header */}
             
             {/* Mobile Menu Content */}
             <div className="flex-1 space-y-6">
               {/* Navigation Links */}
-              <div className="space-y-2">
-                <Link
-                  href="/"
-                  className={`group flex items-center text-lg font-medium text-gray-700 dark:text-gray-300 hover:text-[#FF344A] transition-all duration-300 py-3 px-4 rounded-xl hover:bg-gradient-to-r hover:from-[#FF344A]/5 hover:to-[#FF344A]/10 transform hover:scale-[1.02] ${
-                    isMobileMenuOpen ? 'animate-in slide-in-from-right-2 duration-300' : ''
-                  }`}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <div className="w-2 h-2 bg-[#FF344A] rounded-full mr-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  {t("nav.home")}
-                </Link>
-                <Link
-                  href="/courses"
-                  className={`group flex items-center text-lg font-medium text-gray-700 dark:text-gray-300 hover:text-[#FF344A] transition-all duration-300 py-3 px-4 rounded-xl hover:bg-gradient-to-r hover:from-[#FF344A]/5 hover:to-[#FF344A]/10 transform hover:scale-[1.02] ${
-                    isMobileMenuOpen ? 'animate-in slide-in-from-right-2 duration-300 delay-100' : ''
-                  }`}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <div className="w-2 h-2 bg-[#FF344A] rounded-full mr-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  {t("nav.courses")}
-                </Link>
+              <div className="space-y-1">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`group flex items-center text-lg font-medium text-gray-700 dark:text-gray-300 hover:text-[#FF344A] transition-all duration-300 py-2.5 px-4 rounded-xl hover:bg-gradient-to-r hover:from-[#FF344A]/5 hover:to-[#FF344A]/10 ${
+                      isMobileMenuOpen ? 'animate-in slide-in-from-right-2 duration-300' : ''
+                    }`}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    <div className="w-2 h-2 bg-[#FF344A] rounded-full mr-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    {t(item.key)}
+                  </Link>
+                ))}
               </div>
 
               {/* Separator Line */}

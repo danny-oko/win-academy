@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next'
 import dbConnect from '@/lib/mongoose'
 import CourseModel from '@/lib/models/Course'
+import PostModel from '@/lib/models/Post'
+import { inPersonPrograms } from '@/lib/data/in-person-programs'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await dbConnect()
@@ -17,7 +19,34 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }))
 
+  const posts = await PostModel.find({ published: true, publishedAt: { $lte: new Date() } })
+    .select('slug updatedAt').lean().catch(() => [] as any[])
+
+  const postUrls = (posts as any[]).map((p) => ({
+    url: `https://winacademy.mn/news/${p.slug}`,
+    lastModified: p.updatedAt || new Date(),
+    changeFrequency: 'monthly' as const,
+    priority: 0.6,
+  }))
+
+  const programUrls = inPersonPrograms.map((p) => ({
+    url: `https://winacademy.mn/in-person/${p.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly' as const,
+    priority: 0.8,
+  }))
+
+  const staticPages = ['/in-person', '/news', '/resources', '/about'].map((path) => ({
+    url: `https://winacademy.mn${path}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly' as const,
+    priority: 0.8,
+  }))
+
   return [
+    ...staticPages,
+    ...programUrls,
+    ...postUrls,
     {
       url: 'https://winacademy.mn',
       lastModified: new Date(),

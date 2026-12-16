@@ -191,6 +191,7 @@ QPayInvoiceSchema.methods.markAsPaid = async function(paymentId: string) {
       `QPay purchase - ${accessDuration} days access`,
       expiresAt.toISOString()
     )
+    console.log('[qpay]', {
       userId: this.userId,
       courseId: this.courseId,
       invoiceId: this._id,

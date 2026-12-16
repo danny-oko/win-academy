@@ -239,7 +239,7 @@ function LoginForm() {
 
           <p className="text-center text-sm text-muted-foreground">
             Бүртгэл байхгүй юу?{" "}
-            <Link href="/register" className="text-[#FF344A] hover:underline font-medium">
+            <Link href={callbackUrl !== "/dashboard" ? `/register?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/register"} className="text-[#FF344A] hover:underline font-medium">
               Бүртгүүлэх
             </Link>
           </p>
