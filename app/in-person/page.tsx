@@ -2,14 +2,16 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { CalendarDays, Clock, MapPin, Phone, Users, Sparkles, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { getPublishedPrograms } from "@/lib/in-person"
 import {
-  inPersonPrograms,
   academyContact,
   getProgramStatus,
   programStatusLabel,
   formatMnDate,
   formatPrice,
 } from "@/lib/data/in-person-programs"
+
+export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Танхимын сургалт",
@@ -23,8 +25,13 @@ const whyInPerson = [
   { icon: Clock, title: "Ажилтайгаа зэрэгцэн", text: "Орой болон амралтын өдөр хичээллэдэг хуваарь." },
 ]
 
-export default function InPersonPage() {
-  const programs = [...inPersonPrograms].sort((a, b) => a.startDate.localeCompare(b.startDate))
+export default async function InPersonPage() {
+  const programs = (await getPublishedPrograms()).sort((a, b) => {
+    // Дууссан ангиуд хамгийн сүүлд
+    const fa = getProgramStatus(a) === "finished" ? 1 : 0
+    const fb = getProgramStatus(b) === "finished" ? 1 : 0
+    return fa - fb || a.startDate.localeCompare(b.startDate)
+  })
 
   return (
     <div className="bg-background">

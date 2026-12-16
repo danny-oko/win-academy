@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next'
 import dbConnect from '@/lib/mongoose'
 import CourseModel from '@/lib/models/Course'
 import PostModel from '@/lib/models/Post'
-import { inPersonPrograms } from '@/lib/data/in-person-programs'
+import { getPublishedPrograms } from '@/lib/in-person'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await dbConnect()
@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }))
 
-  const programUrls = inPersonPrograms.map((p) => ({
+  const programUrls = (await getPublishedPrograms()).map((p) => ({
     url: `https://winacademy.mn/in-person/${p.slug}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,

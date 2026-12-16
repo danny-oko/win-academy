@@ -4,6 +4,7 @@ import CourseModel from "@/lib/models/Course"
 import dynamicImport from "next/dynamic"
 import type { Metadata } from 'next'
 import { auth } from "@/auth"
+import { getPublishedPrograms } from "@/lib/in-person"
 
 export const dynamic = 'force-dynamic'
 
@@ -84,7 +85,7 @@ async function getFeaturedCourses(): Promise<Course[]> {
 
 export default async function HomePage() {
   const featuredCourses = await getFeaturedCourses()
-  const session = await auth()
+  const [session, inPersonPrograms] = await Promise.all([auth(), getPublishedPrograms()])
 
-  return <HomePageClient featuredCourses={featuredCourses} session={session} />
+  return <HomePageClient featuredCourses={featuredCourses} session={session} inPersonPrograms={inPersonPrograms} />
 }

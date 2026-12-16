@@ -3,9 +3,8 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { CalendarDays, Clock, MapPin, Phone, CheckCircle2, BookOpen, ChevronLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { getPublishedProgram } from "@/lib/in-person"
 import {
-  inPersonPrograms,
-  getInPersonProgram,
   academyContact,
   getProgramStatus,
   programStatusLabel,
@@ -13,13 +12,11 @@ import {
   formatPrice,
 } from "@/lib/data/in-person-programs"
 
-export function generateStaticParams() {
-  return inPersonPrograms.map((p) => ({ slug: p.slug }))
-}
+export const dynamic = "force-dynamic"
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const p = getInPersonProgram(slug)
+  const p = await getPublishedProgram(slug)
   if (!p) return { title: "Хөтөлбөр олдсонгүй" }
   return {
     title: `${p.title} — Танхимын сургалт`,
@@ -30,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function InPersonProgramPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const p = getInPersonProgram(slug)
+  const p = await getPublishedProgram(slug)
   if (!p) notFound()
 
   const status = getProgramStatus(p)
@@ -40,7 +37,7 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
     <div className="bg-background">
       {/* Hero */}
       <section className="relative bg-[#111111] text-white overflow-hidden">
-        <img src={p.image} alt="" className="absolute inset-0 w-full h-full object-cover opacity-25" />
+        {p.image && <img src={p.image} alt="" className="absolute inset-0 w-full h-full object-cover opacity-25" />}
         <div className="absolute inset-0 bg-gradient-to-r from-[#111111] via-[#111111]/85 to-transparent" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
           <Link href="/in-person" className="flex w-fit items-center text-sm text-gray-300 hover:text-white mb-6">
@@ -86,6 +83,7 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
           </section>
 
           {/* Outcomes */}
+          {p.outcomes?.length > 0 && (
           <section>
             <h2 className="text-3xl font-bold text-foreground mb-6">Төгсөхдөө юу хийж чаддаг болох вэ</h2>
             <ul className="grid sm:grid-cols-2 gap-4">
@@ -97,11 +95,13 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
               ))}
             </ul>
           </section>
+          )}
 
           {/* Roadmap */}
+          {p.roadmap?.length > 0 && (
           <section>
             <h2 className="text-3xl font-bold text-foreground mb-2">Хөтөлбөр</h2>
-            <p className="text-muted-foreground mb-8">{p.sessionFormat} · {p.lessonCount}</p>
+            <p className="text-muted-foreground mb-8">{[p.sessionFormat, p.lessonCount].filter(Boolean).join(" · ")}</p>
             <ol className="relative border-l-2 border-[#FF344A]/30 ml-3 space-y-10">
               {p.roadmap.map((m) => (
                 <li key={m.label} className="pl-8 relative">
@@ -124,8 +124,10 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
               ))}
             </ol>
           </section>
+          )}
 
           {/* Benefits */}
+          {p.benefits?.length > 0 && (
           <section>
             <h2 className="text-3xl font-bold text-foreground mb-6">Давуу талууд</h2>
             <div className="grid sm:grid-cols-2 gap-4">
@@ -138,9 +140,10 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
               ))}
             </div>
           </section>
+          )}
 
           {/* Instructor */}
-          {p.instructor && (
+          {p.instructor?.name && (
             <section>
               <h2 className="text-3xl font-bold text-foreground mb-6">Сургагч багш</h2>
               <div className="rounded-2xl bg-muted/60 p-6 lg:p-8">
@@ -155,7 +158,7 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
                 </div>
                 <p className="mt-4 text-muted-foreground leading-relaxed">{p.instructor.bio}</p>
                 <div className="mt-6 grid grid-cols-3 gap-4">
-                  {p.instructor.highlights.map((h) => (
+                  {(p.instructor.highlights || []).map((h) => (
                     <div key={h.label}>
                       <p className="text-2xl lg:text-3xl font-extrabold text-foreground">{h.value}</p>
                       <p className="text-xs lg:text-sm text-muted-foreground">{h.label}</p>

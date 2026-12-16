@@ -15,7 +15,7 @@ import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { Play, ShoppingCart, BookOpen, CalendarDays, Clock, MapPin, ArrowRight } from "lucide-react"
 import {
-  inPersonPrograms,
+  type InPersonProgram,
   academyContact,
   getProgramStatus,
   programStatusLabel,
@@ -27,9 +27,10 @@ import { useLanguage } from "@/contexts/language-context"
 interface HomePageClientProps {
   featuredCourses: Course[]
   session: any
+  inPersonPrograms?: InPersonProgram[]
 }
 
-export default function HomePageClient({ featuredCourses, session }: HomePageClientProps) {
+export default function HomePageClient({ featuredCourses, session, inPersonPrograms = [] }: HomePageClientProps) {
   const { data: clientSession } = useSession()
   const { t } = useLanguage()
   const [courseAccess, setCourseAccess] = useState<Record<string, boolean>>({})

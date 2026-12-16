@@ -1,9 +1,9 @@
 /**
- * Танхимын сургалтын хөтөлбөрүүд.
+ * Танхимын сургалтын хөтөлбөрийн төрөл, туслах функцууд.
  *
- * Шинэ анги нээх, огноо, үнэ, хуваарь өөрчлөхдөө ЗӨВХӨН энэ файлыг засна.
- * Шинэ хөтөлбөр нэмэх бол `inPersonPrograms` массивт нэг объект нэмэхэд хангалттай —
- * /in-person хуудас болон /in-person/[slug] дэлгэрэнгүй хуудас автоматаар үүснэ.
+ * Хөтөлбөрүүдийг админ хэсгээс (/admin/programs) удирдана — өгөгдөл MongoDB-д хадгалагдана.
+ * Доорх `defaultInPersonPrograms` нь зөвхөн анх өгөгдлийн сан хоосон үед автоматаар
+ * оруулах эхний өгөгдөл (seed).
  */
 
 export interface ScheduleSlot {
@@ -26,6 +26,9 @@ export interface Instructor {
 }
 
 export interface InPersonProgram {
+  _id?: string
+  published?: boolean
+  order?: number
   slug: string
   title: string
   tagline: string
@@ -56,7 +59,7 @@ export const academyContact = {
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2673.878725907889!2d106.9034160764108!3d47.919383971220334!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x5d9693a886ad7cad%3A0x124c9120b5666cdc!2sWin%20academy!5e1!3m2!1sen!2smn!4v1756355104950!5m2!1sen!2smn",
 }
 
-export const inPersonPrograms: InPersonProgram[] = [
+export const defaultInPersonPrograms: InPersonProgram[] = [
   {
     slug: "graphic-design-ai-master",
     title: "График дизайн + AI мастер",
@@ -135,10 +138,6 @@ export const inPersonPrograms: InPersonProgram[] = [
     ],
   },
 ]
-
-export function getInPersonProgram(slug: string) {
-  return inPersonPrograms.find((p) => p.slug === slug)
-}
 
 export type ProgramStatus = "upcoming" | "running" | "finished"
 
