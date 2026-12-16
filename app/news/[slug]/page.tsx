@@ -82,7 +82,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ slu
     <article className="bg-background">
       <header className="max-w-3xl mx-auto px-4 sm:px-6 pt-12">
         <Link href="/news" className="inline-flex items-center text-sm text-muted-foreground hover:text-[#FF344A]">
-          <ChevronLeft className="h-4 w-4 mr-1" /> Бүтээл ба мэдээ
+          <ChevronLeft className="h-4 w-4 mr-1" /> Diary
         </Link>
         <p className="mt-6 text-sm font-semibold text-[#FF344A]">
           {post.category === "work" ? "Бүтээл" : "Мэдээ"}

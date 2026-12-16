@@ -22,8 +22,8 @@ export const translations = {
       navigation: "Navigation",
       contacts: "Contacts",
       inPerson: "In-person",
-      news: "Works & News",
-      resources: "Free resources",
+      news: "Diary",
+      resources: "Guides",
       about: "About",
     },
     // Home page
@@ -253,7 +253,7 @@ export const translations = {
     // Navigation
     nav: {
       home: "Нүүр",
-      courses: "Сургалтууд",
+      courses: "Онлайн курс",
       videos: "Видеонууд",
       login: "Нэвтрэх",
       register: "Бүртгүүлэх",
@@ -265,8 +265,8 @@ export const translations = {
       navigation: "Хөтөч",
       contacts: "Холбоо барих",
       inPerson: "Танхимын сургалт",
-      news: "Бүтээл ба мэдээ",
-      resources: "Үнэгүй материал",
+      news: "Diary",
+      resources: "Гарын авлага",
       about: "Бидний тухай",
     },
     // Home page
@@ -333,8 +333,8 @@ export const translations = {
     },
     // Courses page
     courses: {
-      title: "Бүх сургалтууд",
-      subtitle: "Онлайн болон танхимын сургалтуудаас сонгоорой",
+      title: "Онлайн курс",
+      subtitle: "Хүссэн цагтаа, хаанаас ч үзэх видео хичээлүүд",
       search: "Сургалт хайх...",
       filter: "Хэлбэрээр шүүх",
       online: "Онлайн",

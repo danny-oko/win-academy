@@ -13,7 +13,15 @@ import CourseImage from "@/components/course-image"
 import PerformanceOptimizer from "@/components/performance-optimizer"
 import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
-import { Play, ShoppingCart, BookOpen } from "lucide-react"
+import { Play, ShoppingCart, BookOpen, CalendarDays, Clock, MapPin, ArrowRight } from "lucide-react"
+import {
+  inPersonPrograms,
+  academyContact,
+  getProgramStatus,
+  programStatusLabel,
+  formatMnDate,
+  formatPrice,
+} from "@/lib/data/in-person-programs"
 import { useLanguage } from "@/contexts/language-context"
 
 interface HomePageClientProps {
@@ -281,7 +289,7 @@ export default function HomePageClient({ featuredCourses, session }: HomePageCli
       <section className="py-20 bg-muted/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <AnimatedSection className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-foreground mb-4">Боломжит сургалтууд</h2>
+            <h2 className="text-4xl font-bold text-foreground mb-4">Онлайн курс</h2>
             <p className="text-xl text-muted-foreground">Манай мэргэжлийн сургалтуудаар сургалтын аялаа эхлээрэй</p>
           </AnimatedSection>
           {featuredCourses.length === 0 ? (
@@ -388,12 +396,92 @@ export default function HomePageClient({ featuredCourses, session }: HomePageCli
           <AnimatedSection className="text-center mt-12">
             <Link href="/courses">
               <Button className="bg-[#FF344A] hover:bg-[#E02A3C] text-white text-lg px-8 py-4 transition-all duration-300 hover:shadow-lg hover:scale-105">
-                Бүх сургалтыг харах
+                Бүх онлайн курсыг харах
               </Button>
             </Link>
           </AnimatedSection>
         </div>
       </section>
+
+      {/* In-person programs */}
+      {(() => {
+        const programs = inPersonPrograms
+          .filter((p) => getProgramStatus(p) !== "finished")
+          .sort((a, b) => a.startDate.localeCompare(b.startDate))
+        if (programs.length === 0) return null
+        return (
+          <section className="py-20 bg-[#111111] text-white relative overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(255,52,74,0.3),transparent_55%)]" />
+            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <AnimatedSection className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                  <p className="text-sm font-semibold tracking-[0.2em] text-[#FF344A] uppercase mb-3">Танхимын сургалт</p>
+                  <h2 className="text-4xl font-bold">Багштайгаа хамт, танхимд суралц</h2>
+                  <p className="mt-3 text-lg text-gray-300 max-w-2xl">
+                    {academyContact.addressShort} дахь манай танхимд онол, практикийг хослуулсан сургалт
+                  </p>
+                </div>
+                <Link href="/in-person" className="text-[#FF344A] font-semibold inline-flex items-center hover:underline shrink-0">
+                  Бүх танхимын сургалт <ArrowRight className="h-4 w-4 ml-1" />
+                </Link>
+              </AnimatedSection>
+              <div className="grid gap-6">
+                {programs.map((p) => (
+                  <AnimatedSection key={p.slug} animation="fadeUp">
+                    <Link
+                      href={`/in-person/${p.slug}`}
+                      className="group grid lg:grid-cols-5 rounded-2xl overflow-hidden bg-white/5 border border-white/10 hover:border-[#FF344A]/60 transition-colors"
+                    >
+                      <div className="lg:col-span-2 relative min-h-56">
+                        <img src={p.image} alt={p.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                        <span className="absolute top-4 left-4 rounded-full bg-[#FF344A] px-3 py-1 text-xs font-semibold">
+                          {programStatusLabel[getProgramStatus(p)]}
+                        </span>
+                      </div>
+                      <div className="lg:col-span-3 p-6 lg:p-8 flex flex-col">
+                        <h3 className="text-2xl lg:text-3xl font-bold group-hover:text-[#FF344A] transition-colors">{p.title}</h3>
+                        <p className="mt-2 text-gray-300">{p.tagline}</p>
+                        <div className="mt-6 grid sm:grid-cols-3 gap-4 text-sm">
+                          <div className="flex gap-2">
+                            <CalendarDays className="h-5 w-5 text-[#FF344A] shrink-0" />
+                            <div>
+                              <p className="font-semibold">{formatMnDate(p.startDate)} эхэлнэ</p>
+                              <p className="text-gray-400">{p.duration}</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            <Clock className="h-5 w-5 text-[#FF344A] shrink-0" />
+                            <div className="text-gray-300">
+                              {p.schedule.map((s) => (
+                                <p key={s.day}>{s.day} {s.time}</p>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            <MapPin className="h-5 w-5 text-[#FF344A] shrink-0" />
+                            <p className="text-gray-300">{academyContact.addressShort}</p>
+                          </div>
+                        </div>
+                        <div className="mt-auto pt-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                          <div>
+                            <p className="text-3xl font-extrabold text-[#FF344A]">{formatPrice(p.price)}</p>
+                            {p.installment && (
+                              <p className="text-sm text-gray-400">Сар бүр {formatPrice(p.installment.amount)} хувааж төлөх боломжтой</p>
+                            )}
+                          </div>
+                          <span className="inline-flex items-center rounded-md bg-[#FF344A] px-5 py-2.5 text-sm font-semibold group-hover:bg-[#E02A3C]">
+                            Дэлгэрэнгүй <ArrowRight className="h-4 w-4 ml-2" />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  </AnimatedSection>
+                ))}
+              </div>
+            </div>
+          </section>
+        )
+      })()}
 
       {/* Why Win Academy */}
       <section className="py-20 bg-background">

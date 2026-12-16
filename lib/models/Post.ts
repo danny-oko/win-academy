@@ -1,7 +1,7 @@
 import mongoose from "mongoose"
 
 /**
- * «Бүтээл ба мэдээ» булангийн нийтлэл.
+ * «Diary» булангийн нийтлэл.
  * category: "work" — суралцагчдын бүтээл, "news" — сургалтын явц, мэдээ
  */
 const postSchema = new mongoose.Schema(

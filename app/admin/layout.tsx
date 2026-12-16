@@ -190,7 +190,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
                          }`}
                        >
-                         Бүтээл, мэдээ
+                         Diary
                        </a>
                        <a 
                          href="/admin/resources" 
@@ -200,7 +200,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
                          }`}
                        >
-                         PDF материал
+                         Гарын авлага
                        </a>
 
                      </nav>

@@ -7,7 +7,7 @@ import { formatPostDate } from "@/lib/post-utils"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Бүтээл ба мэдээ",
+  title: "Diary",
   description: "WIN Academy-ийн суралцагчдын бүтээл, сургалтын явцын мэдээ мэдээлэл.",
 }
 
@@ -54,8 +54,8 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
     <div className="bg-background">
       <section className="border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
-          <p className="text-sm font-semibold tracking-[0.2em] text-[#FF344A] uppercase mb-3">Блог</p>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground">Бүтээл ба мэдээ</h1>
+          <p className="text-sm font-semibold tracking-[0.2em] text-[#FF344A] uppercase mb-3">Бүтээл ба мэдээ</p>
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground">Diary</h1>
           <p className="mt-3 text-lg text-muted-foreground max-w-2xl">
             Суралцагчдын хийсэн бүтээлүүд, анги бүрийн сургалтын явц, үзэсгэлэн, хамгаалалтын мэдээ.
           </p>

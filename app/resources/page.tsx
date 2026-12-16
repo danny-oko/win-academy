@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Үнэгүй материал",
-  description: "WIN Academy-ийн үнэгүй сургалтын PDF материалууд. Бүртгүүлээд үнэгүй татаж аваарай.",
+  title: "Гарын авлага",
+  description: "WIN Academy-ийн үнэгүй гарын авлагууд (PDF). Бүртгүүлээд үнэгүй татаж аваарай.",
 }
 
 type ResourceCard = {
@@ -54,7 +54,7 @@ export default async function ResourcesPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_80%,rgba(255,52,74,0.3),transparent_50%)]" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
           <p className="text-sm font-semibold tracking-[0.2em] text-[#FF344A] uppercase mb-3">Үнэгүй</p>
-          <h1 className="text-4xl sm:text-5xl font-extrabold">Сургалтын материал</h1>
+          <h1 className="text-4xl sm:text-5xl font-extrabold">Гарын авлага</h1>
           <p className="mt-4 text-lg text-gray-300 max-w-2xl">
             Дизайн, AI, маркетингийн гарын авлага, загваруудыг PDF хэлбэрээр үнэгүй татаж аваарай.
           </p>
