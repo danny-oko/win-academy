@@ -13,7 +13,9 @@ const programSchema = new mongoose.Schema(
     schedule: [{ _id: false, day: String, time: String }],
     sessionFormat: { type: String, default: "" },
     lessonCount: { type: String, default: "" },
-    price: { type: Number, default: 0 },
+    price: { type: Number, default: 0 }, // 3 хувааж төлөх нийт дүн
+    fullPrice: { type: Number, default: 0 }, // 100% урьдчилж төлөх дүн (0 = price)
+    classId: { type: mongoose.Schema.Types.ObjectId, ref: "ClassGroup", default: null }, // онлайн элсэлтийн анги
     installment: {
       type: new mongoose.Schema({ amount: Number, months: Number }, { _id: false }),
       default: undefined,

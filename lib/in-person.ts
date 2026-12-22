@@ -1,5 +1,8 @@
 import mongoose from "mongoose"
 import dbConnect from "@/lib/mongoose"
+import ClassGroup from "@/lib/models/ClassGroup"
+import ContractSettings from "@/lib/models/ContractSettings"
+import { todayUB } from "@/lib/class-utils"
 import InPersonProgramModel from "@/lib/models/InPersonProgram"
 import { defaultInPersonPrograms, type InPersonProgram } from "@/lib/data/in-person-programs"
 
@@ -60,4 +63,18 @@ export async function getAllProgramsForAdmin(): Promise<InPersonProgram[]> {
   await ensureSeeded()
   const docs = await InPersonProgramModel.find({}).sort({ order: 1, startDate: -1 }).lean()
   return docs.map(serialize)
+}
+
+/** Онлайн элсэлт нээлттэй эсэх, үнэ дээр НӨАТ нэмэгдэх эсэх */
+export async function getEnrollmentState(p: InPersonProgram) {
+  const closed = { open: false, vat: false }
+  if (!p.classId) return closed
+  try {
+    await dbConnect()
+    const s: any = await ContractSettings.findOne({ key: "main" }).select("enabled vat").lean()
+    const open = s?.enabled === true && !!(await ClassGroup.exists({ _id: p.classId, archived: false, enrollmentOpen: true, endDate: { $gte: todayUB() } }))
+    return { open, vat: open && s.vat !== false }
+  } catch {
+    return closed
+  }
 }

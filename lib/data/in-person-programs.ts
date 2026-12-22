@@ -42,6 +42,8 @@ export interface InPersonProgram {
   sessionFormat: string
   lessonCount: string
   price: number
+  fullPrice?: number
+  classId?: string | null
   installment?: { amount: number; months: number }
   tools: string[]
   outcomes: string[]

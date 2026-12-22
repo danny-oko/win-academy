@@ -15,6 +15,7 @@ type Card = {
 export default function MyClassesPage() {
   const [data, setData] = useState<{ teaching: Card[]; enrolled: Card[]; open: Card[] } | null>(null)
   const [error, setError] = useState("")
+  const [contracts, setContracts] = useState<{ _id: string; number: string; programTitle: string; status: string; payments: { n: number; total: number; status: string; dueDate: string }[] }[]>([])
   const [busy, setBusy] = useState("")
 
   const load = async () => {
@@ -24,6 +25,7 @@ export default function MyClassesPage() {
   }
   useEffect(() => {
     load()
+    call("/api/contracts").then((r) => r.ok && setContracts(r.data.contracts))
   }, [])
 
   const enroll = async (id: string) => {
@@ -68,6 +70,15 @@ export default function MyClassesPage() {
         !error && <p className="mt-6 text-muted-foreground">Ачаалж байна...</p>
       ) : (
         <>
+          {contracts.filter((c) => c.status !== "cancelled").map((c) => {
+            const next = c.payments.find((p) => p.status === "unpaid")
+            return (
+              <Link key={c._id} href={`/contracts/${c._id}`} className={`${panel} mt-6 flex flex-wrap items-center justify-between gap-2 hover:border-[#FF344A]`}>
+                <span className="text-foreground"><b>{c.programTitle}</b> · гэрээ {c.number}</span>
+                {next ? <Pill tone="yellow">{next.n === 1 ? "Эхний төлбөр" : `${fmtDate(next.dueDate)} хүртэл`}: {next.total.toLocaleString("en-US")}₮</Pill> : <Pill tone="green">Бүрэн төлсөн</Pill>}
+              </Link>
+            )
+          })}
           {section("Миний заадаг ангиуд", data.teaching.map((c) => card(c, openButton(c))))}
           {section(
             "Миний суралцдаг ангиуд",

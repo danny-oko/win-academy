@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { CalendarDays, Clock, MapPin, Phone, CheckCircle2, BookOpen, ChevronLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { getPublishedProgram } from "@/lib/in-person"
+import { getPublishedProgram, getEnrollmentState } from "@/lib/in-person"
 import {
   academyContact,
   getProgramStatus,
@@ -31,6 +31,7 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
   if (!p) notFound()
 
   const status = getProgramStatus(p)
+  const enrollment = await getEnrollmentState(p)
   const firstPhone = academyContact.phones[0]
 
   return (
@@ -175,6 +176,11 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
           <div className="lg:sticky lg:top-24 rounded-2xl border-2 border-[#FF344A] p-6 bg-card shadow-lg">
             <p className="text-sm text-muted-foreground">Сургалтын төлбөр</p>
             <p className="text-4xl font-extrabold text-foreground mt-1">{formatPrice(p.price)}</p>
+            {!!p.fullPrice && p.fullPrice < p.price && (
+              <p className="mt-2 rounded-lg bg-[#FF344A]/10 px-3 py-2 text-sm text-foreground">
+                Бүтнээр урьдчилж төлбөл <span className="font-bold">{formatPrice(p.fullPrice)}</span>
+              </p>
+            )}
             {p.installment && (
               <p className="mt-2 text-sm text-muted-foreground">
                 эсвэл сар бүр <span className="font-semibold text-foreground">{formatPrice(p.installment.amount)}</span> ×{" "}
@@ -187,6 +193,12 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
               <li className="flex justify-between"><span className="text-muted-foreground">Дуусах</span><span className="font-semibold">{formatMnDate(p.endDate)}</span></li>
               <li className="flex justify-between"><span className="text-muted-foreground">Хэлбэр</span><span className="font-semibold">Танхим</span></li>
             </ul>
+            {enrollment.vat && <p className="mt-2 text-xs text-muted-foreground">Үнэ дээр НӨАТ 10% нэмэгдэнэ.</p>}
+            {enrollment.open && (
+              <Button asChild className="mt-6 w-full bg-[#FF344A] hover:bg-[#E02A3C] text-white py-6 text-base">
+                <Link href={`/enroll/${p.slug}`}>Онлайнаар элсэх</Link>
+              </Button>
+            )}
             {status !== "finished" ? (
               <a href={`tel:${firstPhone.replace(/-/g, "")}`} className="block mt-6">
                 <Button className="w-full bg-[#FF344A] hover:bg-[#E02A3C] text-white py-6 text-base">

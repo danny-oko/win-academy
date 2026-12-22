@@ -33,6 +33,8 @@ const empty = (): Form => ({
   sessionFormat: "",
   lessonCount: "",
   price: 0,
+  fullPrice: 0,
+  classId: null,
   installment: { amount: 0, months: 0 },
   tools: [],
   outcomes: [],
@@ -78,6 +80,7 @@ export default function AdminProgramsPage() {
   const [form, setForm] = useState<Form>(empty())
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
+  const [classes, setClasses] = useState<{ _id: string; name: string }[]>([])
 
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }))
 
@@ -90,6 +93,9 @@ export default function AdminProgramsPage() {
 
   useEffect(() => {
     load()
+    fetch("/api/admin/classes", { headers: authHeaders() }).then(async (r) => {
+      if (r.ok) setClasses((await r.json()).classes.filter((c: any) => !c.archived))
+    }).catch(() => {})
   }, [])
 
   const open = (id: string, f: Form) => {
@@ -107,6 +113,7 @@ export default function AdminProgramsPage() {
       ...rest,
       tools: toolsText.split(",").map((s) => s.trim()).filter(Boolean),
       outcomes: lines(outcomesText),
+      installment: form.installment.months > 0 ? { amount: Math.floor(form.price / 3), months: 3 } : { amount: 0, months: 0 },
     }
     const isNew = editingId === "new"
     const res = await fetch(isNew ? "/api/admin/programs" : `/api/admin/programs/${editingId}`, {
@@ -208,17 +215,24 @@ export default function AdminProgramsPage() {
             <p className={h3}>Төлбөр</p>
             <div className="grid sm:grid-cols-3 gap-4">
               <div>
-                <label className={label}>Нийт төлбөр (₮)</label>
+                <label className={label}>Хувааж төлөх нийт үнэ (₮)</label>
                 <input type="number" min={0} className={field} value={form.price || ""} onChange={(e) => set({ price: Number(e.target.value) })} />
               </div>
               <div>
-                <label className={label}>Сар бүр төлөх дүн (₮)</label>
-                <input type="number" min={0} className={field} value={form.installment.amount || ""} onChange={(e) => set({ installment: { ...form.installment, amount: Number(e.target.value) } })} placeholder="хоосон бол хуваахгүй" />
+                <label className={label}>Бүтэн урьдчилж төлөх үнэ (₮)</label>
+                <input type="number" min={0} className={field} value={form.fullPrice || ""} onChange={(e) => set({ fullPrice: Number(e.target.value) })} placeholder="хоосон бол нийт төлбөртэй ижил" />
               </div>
               <div>
-                <label className={label}>Хэдэн сар хувааж</label>
-                <input type="number" min={0} className={field} value={form.installment.months || ""} onChange={(e) => set({ installment: { ...form.installment, months: Number(e.target.value) } })} />
+                <label className={label}>Онлайн элсэлтийн анги</label>
+                <select className={field} value={form.classId || ""} onChange={(e) => set({ classId: e.target.value || null })}>
+                  <option value="">Онлайнаар элсүүлэхгүй</option>
+                  {classes.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+                </select>
               </div>
+              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 sm:col-span-3">
+                <input type="checkbox" checked={form.installment.months > 0} onChange={(e) => set({ installment: { amount: 0, months: e.target.checked ? 3 : 0 } })} />
+                Тэнцүү 3 хувааж төлж болно{form.installment.months > 0 && form.price > 0 && `: сар бүр ${formatPrice(Math.floor(form.price / 3))}`}
+              </label>
             </div>
           </div>
 
@@ -384,7 +398,7 @@ export default function AdminProgramsPage() {
                   variant="ghost"
                   size="icon"
                   title="Хуулбарлаж шинэ анги нээх"
-                  onClick={() => open("new", { ...toForm(p), slug: "", startDate: "", endDate: "", published: false })}
+                  onClick={() => open("new", { ...toForm(p), slug: "", startDate: "", endDate: "", classId: null, published: false })}
                 >
                   <Copy className="h-4 w-4" />
                 </Button>

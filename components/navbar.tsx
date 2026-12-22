@@ -112,7 +112,7 @@ export default function Navbar() {
 
   return (
     <nav
-      className="border-b border-gray-200 dark:!border-gray-800 sticky top-0 z-[70] transition-all duration-300 relative bg-white dark:!bg-black shadow-sm"
+      className="print:hidden border-b border-gray-200 dark:!border-gray-800 sticky top-0 z-[70] transition-all duration-300 relative bg-white dark:!bg-black shadow-sm"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div

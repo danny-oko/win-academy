@@ -7,6 +7,8 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: [
         '/classes',
+        '/contracts/',
+        '/enroll/',
         '/admin/',
         '/api/',
         '/_next/',

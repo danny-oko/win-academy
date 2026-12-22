@@ -203,6 +203,16 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                          Анги, элсэлт
                        </a>
                        <a 
+                         href="/admin/contracts" 
+                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                           pathname?.startsWith("/admin/contracts") 
+                             ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
+                             : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
+                         }`}
+                       >
+                         Гэрээ
+                       </a>
+                       <a 
                          href="/admin/posts" 
                          className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname?.startsWith("/admin/posts") 
