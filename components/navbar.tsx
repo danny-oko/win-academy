@@ -19,8 +19,8 @@ import {
 
 const navItems = [
   { href: "/", key: "nav.home" },
-  { href: "/courses", key: "nav.courses" },
   { href: "/in-person", key: "nav.inPerson" },
+  { href: "/courses", key: "nav.courses" },
   { href: "/news", key: "nav.news" },
   { href: "/resources", key: "nav.resources" },
   { href: "/about", key: "nav.about" },
