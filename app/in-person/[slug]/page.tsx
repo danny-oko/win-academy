@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { CalendarDays, Clock, MapPin, Phone, CheckCircle2, BookOpen, ChevronLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import EnrollBox from "./EnrollBox"
 import { getPublishedProgram, getEnrollmentState } from "@/lib/in-person"
 import {
   academyContact,
@@ -173,7 +174,8 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
 
         {/* Sticky enrol card */}
         <aside className="lg:col-span-1">
-          <div className="lg:sticky lg:top-24 rounded-2xl border-2 border-[#FF344A] p-6 bg-card shadow-lg">
+          <div className="space-y-6 [@media(min-width:1024px)_and_(min-height:1040px)]:sticky [@media(min-width:1024px)_and_(min-height:1040px)]:top-24">
+          <div className="rounded-2xl border-2 border-[#FF344A] p-6 bg-card shadow-lg">
             <p className="text-sm text-muted-foreground">Сургалтын төлбөр</p>
             <p className="text-4xl font-extrabold text-foreground mt-1">{formatPrice(p.price)}</p>
             {!!p.fullPrice && p.fullPrice < p.price && (
@@ -194,14 +196,12 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
               <li className="flex justify-between"><span className="text-muted-foreground">Хэлбэр</span><span className="font-semibold">Танхим</span></li>
             </ul>
             {enrollment.vat && <p className="mt-2 text-xs text-muted-foreground">Үнэ дээр НӨАТ 10% нэмэгдэнэ.</p>}
-            {enrollment.open && (
-              <Button asChild className="mt-6 w-full bg-[#FF344A] hover:bg-[#E02A3C] text-white py-6 text-base">
-                <Link href={`/enroll/${p.slug}`}>Онлайнаар элсэх</Link>
-              </Button>
-            )}
             {status !== "finished" ? (
               <a href={`tel:${firstPhone.replace(/-/g, "")}`} className="block mt-6">
-                <Button className="w-full bg-[#FF344A] hover:bg-[#E02A3C] text-white py-6 text-base">
+                <Button
+                  variant={enrollment.open ? "outline" : "default"}
+                  className={`w-full py-6 text-base ${enrollment.open ? "" : "bg-[#FF344A] hover:bg-[#E02A3C] text-white"}`}
+                >
                   <Phone className="mr-2 h-4 w-4" /> Бүртгүүлэх: {firstPhone}
                 </Button>
               </a>
@@ -211,6 +211,16 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
             <p className="mt-4 text-xs text-center text-muted-foreground">
               Бусад утас: {academyContact.phones.slice(1).join(", ")}
             </p>
+          </div>
+          {status !== "finished" && (
+            <EnrollBox
+              slug={p.slug}
+              open={enrollment.open}
+              months={p.installment?.months}
+              hasFullPrice={!!p.fullPrice && p.fullPrice < p.price}
+              phone={firstPhone}
+            />
+          )}
           </div>
         </aside>
       </div>
