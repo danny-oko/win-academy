@@ -28,7 +28,7 @@ export default function Footer() {
               Дижитал маркетинг, борлуулалт, график дизайн, хиймэл оюуны хамгийн шинэлэг хөтөлбөрүүд
             </p>
             <div className="flex space-x-4">
-              <a href="#" className="text-gray-400 hover:text-[#FF344A]">
+              <a href="https://www.facebook.com/winacademymn/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#FF344A]">
                 Facebook
               </a>
               <a href="#" className="text-gray-400 hover:text-[#FF344A]">
