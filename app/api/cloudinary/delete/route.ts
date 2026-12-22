@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireAdminRequest } from '@/lib/admin-api-auth'
 import { v2 as cloudinary } from 'cloudinary'
 
 // Configure Cloudinary
@@ -10,11 +11,8 @@ cloudinary.config({
 
 export async function POST(request: NextRequest) {
   try {
-    // Check if user is authenticated (you can add admin check here)
-    const authHeader = request.headers.get('authorization')
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const denied = requireAdminRequest(request)
+    if (denied) return denied
 
     const body = await request.json()
     const { publicId } = body
@@ -55,6 +53,9 @@ export async function POST(request: NextRequest) {
 // GET endpoint to check if image exists
 export async function GET(request: NextRequest) {
   try {
+    const denied = requireAdminRequest(request)
+    if (denied) return denied
+
     const { searchParams } = new URL(request.url)
     const publicId = searchParams.get('publicId')
 

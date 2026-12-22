@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { viewerHasCourse } from '@/lib/course-content'
 import dbConnect from '@/lib/mongoose'
 import Lesson from '@/lib/models/Lesson'
 import Course from '@/lib/models/Course'
 
-// GET /api/courses/[courseId]/lessons - Get all lessons for a course (public endpoint)
+// GET /api/courses/[courseId]/lessons - Get all lessons for a course (зөвхөн курсийн эрхтэй хүнд)
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ courseId: string }> }
@@ -18,6 +19,13 @@ export async function GET(
       return NextResponse.json(
         { error: 'Course ID is required' },
         { status: 400 }
+      )
+    }
+
+    if (!(await viewerHasCourse(courseId))) {
+      return NextResponse.json(
+        { error: 'Энэ курсийг үзэх эрхгүй байна' },
+        { status: 403 }
       )
     }
 

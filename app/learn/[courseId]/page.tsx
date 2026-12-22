@@ -7,6 +7,7 @@ import { BUNNY_STREAM_CONFIG } from "@/lib/bunny-stream"
 import { auth } from "@/auth"
 import CourseAccess from "@/lib/models/CourseAccess"
 import User from "@/lib/models/User"
+import { publicCourse } from "@/lib/course-content"
 import dynamicImport from "next/dynamic"
 import mongoose from "mongoose"
 
@@ -158,7 +159,7 @@ async function getLearnPageData(courseId: string) {
     }
     return {
       course: course ? {
-        ...course,
+        ...(hasAccess ? course : publicCourse(course)),
         _id: (course as any)._id.toString()
       } as unknown as Course : null,
       subcourses: subcourses.map(subcourse => ({

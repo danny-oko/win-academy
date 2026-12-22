@@ -341,7 +341,7 @@ export default function CourseOverviewClient({
                                           <span>{formatVideoDuration(lesson.duration)}</span>
                                         )}
                                         <Play className="w-3 h-3" />
-                                        {lesson.videoStatus === 'ready' && lesson.videoUrl && (
+                                        {lesson.videoStatus === 'ready' && (
                                           <span className="text-green-600">✓</span>
                                         )}
                                       </div>

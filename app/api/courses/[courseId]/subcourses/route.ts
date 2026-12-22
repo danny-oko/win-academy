@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { viewerHasCourse } from '@/lib/course-content'
 import dbConnect from '@/lib/mongoose'
 import Subcourse from '@/lib/models/Subcourse'
 import Lesson from '@/lib/models/Lesson'
@@ -19,6 +20,13 @@ export async function GET(
       return NextResponse.json(
         { error: 'Course ID is required' },
         { status: 400 }
+      )
+    }
+
+    if (!(await viewerHasCourse(courseId))) {
+      return NextResponse.json(
+        { error: 'Энэ курсийг үзэх эрхгүй байна' },
+        { status: 403 }
       )
     }
 

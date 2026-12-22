@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { publicCourse } from '@/lib/course-content'
 import dbConnect from '@/lib/mongoose'
 import Course from '@/lib/models/Course'
 
@@ -31,7 +32,7 @@ export async function GET(
     }
 
     return NextResponse.json({
-      course: course
+      course: publicCourse(course)
     })
 
   } catch (error: any) {

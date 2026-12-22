@@ -6,6 +6,7 @@ import Lesson from "@/lib/models/Lesson"
 import { auth } from "@/auth"
 import CourseAccess from "@/lib/models/CourseAccess"
 import User from "@/lib/models/User"
+import { publicCourse, publicLesson } from "@/lib/course-content"
 import dynamicImport from "next/dynamic"
 import type { Metadata } from 'next'
 import mongoose from 'mongoose'
@@ -71,15 +72,8 @@ async function getCourseData(courseId: string) {
 
         return {
           ...subcourse,
-          lessons: lessons.map(lesson => ({
-            ...lesson,
-            _id: (lesson._id as any).toString(),
-            subcourseId: (lesson.subcourseId as any).toString(),
-            courseId: (lesson.courseId as any).toString(),
-            videoUrl: lesson.videoUrl || (lesson.video?.videoId ? `https://iframe.mediadelivery.net/embed/486981/${lesson.video.videoId}` : null),
-            videoStatus: lesson.videoUrl ? 'ready' : (lesson.video?.status || 'processing'),
-            duration: lesson.video?.duration || lesson.durationSec || 0
-          }))
+          // Энэ хуудас нээлттэй тул видео холбоос, материалыг хөтөч рүү илгээхгүй
+          lessons: lessons.map(publicLesson)
         }
       })
     )
@@ -105,7 +99,7 @@ async function getCourseData(courseId: string) {
 
     return {
       course: course ? {
-        ...course,
+        ...publicCourse(course),
         _id: (course as any)._id.toString()
       } as unknown as Course : null,
       subcourses: subcoursesWithLessons.map(subcourse => ({
