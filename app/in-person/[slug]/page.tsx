@@ -179,8 +179,8 @@ export default async function InPersonProgramPage({ params }: { params: Promise<
             <p className="text-sm text-muted-foreground">Сургалтын төлбөр</p>
             <p className="text-4xl font-extrabold text-foreground mt-1">{formatPrice(p.price)}</p>
             {!!p.fullPrice && p.fullPrice < p.price && (
-              <p className="mt-3 rounded-lg bg-[#22C55E] px-3 py-2.5 text-sm font-medium text-[#052E16]">
-                Бүтнээр урьдчилж төлбөл <span className="text-base font-extrabold whitespace-nowrap">{formatPrice(p.fullPrice)}</span>
+              <p className="mt-3 rounded-lg border-2 border-[#22C55E] px-3 py-2.5 text-sm font-medium text-foreground">
+                Бүтнээр урьдчилж төлбөл <span className="text-lg font-extrabold whitespace-nowrap text-[#15803D] dark:text-[#4ADE80]">{formatPrice(p.fullPrice)}</span>
               </p>
             )}
             {p.installment && (
