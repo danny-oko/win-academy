@@ -143,7 +143,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                                    <nav className="flex space-x-2 xl:space-x-6 overflow-x-auto">
                        <a 
                          href="/admin" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium ${
+                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname === "/admin" 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -153,7 +153,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        </a>
                        <a 
                          href="/admin/courses" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium ${
+                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname === "/admin/courses" 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -164,7 +164,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
                        <a 
                          href="/admin/users" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium ${
+                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname === "/admin/users" 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -174,7 +174,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        </a>
                        <a 
                          href="/admin/orders" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium ${
+                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname === "/admin/orders" 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -184,7 +184,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        </a>
                        <a 
                          href="/admin/programs" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium ${
+                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname?.startsWith("/admin/programs") 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -193,8 +193,18 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                          Танхим
                        </a>
                        <a 
+                         href="/admin/classes" 
+                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                           pathname?.startsWith("/admin/classes") 
+                             ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
+                             : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
+                         }`}
+                       >
+                         Анги, элсэлт
+                       </a>
+                       <a 
                          href="/admin/posts" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium ${
+                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname?.startsWith("/admin/posts") 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -204,7 +214,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        </a>
                        <a 
                          href="/admin/resources" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium ${
+                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname?.startsWith("/admin/resources") 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"

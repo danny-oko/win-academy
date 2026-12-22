@@ -4,7 +4,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { useEffect, useState } from "react"
 import { useTheme } from "next-themes"
-import { Moon, Sun, Menu, X, User, LogOut, Settings } from "lucide-react"
+import { Moon, Sun, Menu, X, User, Users, LogOut, Settings } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
 import Logo from "./logo"
@@ -162,7 +162,13 @@ export default function Navbar() {
                     {session.user?.name || t("nav.dashboard")}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="z-[90]">
+                  <DropdownMenuItem asChild>
+                    <Link href="/classes">
+                      <Users className="mr-2 h-4 w-4" />
+                      Миний анги
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/dashboard">
                       <Settings className="mr-2 h-4 w-4" />
@@ -281,6 +287,12 @@ export default function Navbar() {
 
                   {/* User Action Buttons */}
                   <div className="space-y-2">
+                    <Link href="/classes" onClick={() => setIsMobileMenuOpen(false)}>
+                      <Button variant="ghost" className="w-full justify-start rounded-xl py-3 px-4 text-gray-700 dark:text-gray-300">
+                        <Users className="h-5 w-5 mr-3 text-gray-500" />
+                        <span className="text-base font-medium">Миний анги</span>
+                      </Button>
+                    </Link>
                     <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)}>
                       <Button
                         variant="ghost"
