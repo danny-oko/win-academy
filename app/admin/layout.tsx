@@ -140,7 +140,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               </div>
               
               {/* Admin Navigation */}
-                                   <nav className="flex space-x-2 xl:space-x-6 overflow-x-auto">
+                                   <nav className="flex min-w-0 space-x-0 xl:space-x-1 overflow-x-auto">
                        <a 
                          href="/admin" 
                          className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${

@@ -78,3 +78,14 @@ export async function syncSessions(cls: any) {
   }
 }
 
+
+/** Баталгаажсан сурагчид, нэрээр эрэмбэлсэн. Зөвхөн багш, админд буцаана. */
+export async function getClassStudents(classId: string) {
+  const enrollments: any[] = await ClassEnrollment.find({ classId, status: "active" }).select("userId").lean()
+  const users: any[] = await User.find({ _id: { $in: enrollments.map((e) => e.userId) } })
+    .select("fullName firstName lastName email phoneNumber phone")
+    .lean()
+  return users
+    .map((u) => ({ _id: u._id, name: userName(u), email: u.email, phone: u.phoneNumber || u.phone || "" }))
+    .sort((x, y) => x.name.localeCompare(y.name, "mn"))
+}

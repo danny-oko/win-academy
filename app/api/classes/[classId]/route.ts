@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { fail, getClassAccess, plain, userName } from "@/lib/classes"
+import { fail, getClassAccess, getClassStudents, plain, userName } from "@/lib/classes"
 import ClassSession from "@/lib/models/ClassSession"
 import ClassAssignment from "@/lib/models/ClassAssignment"
 import ClassSubmission from "@/lib/models/ClassSubmission"
@@ -27,16 +27,7 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
     }
 
     if (role === "teacher") {
-      const [enrollments, submissions] = await Promise.all([
-        ClassEnrollment.find({ classId, status: "active" }).select("userId").lean(),
-        ClassSubmission.find({ classId }).lean(),
-      ])
-      const users: any[] = await User.find({ _id: { $in: (enrollments as any[]).map((e) => e.userId) } })
-        .select("fullName firstName lastName email phoneNumber phone")
-        .lean()
-      const students = users
-        .map((u) => ({ _id: u._id, name: userName(u), email: u.email, phone: u.phoneNumber || u.phone || "" }))
-        .sort((x, y) => x.name.localeCompare(y.name, "mn"))
+      const [students, submissions] = await Promise.all([getClassStudents(classId), ClassSubmission.find({ classId }).lean()])
       return NextResponse.json(plain({ role, class: info, sessions, assignments, submissions, students }))
     }
 

@@ -8,6 +8,7 @@ import {
 } from "@/lib/class-utils"
 import { call, field, fmtDate, labelCls, panel, Pill, primary } from "./ui"
 import { ExtLink } from "./StudentView"
+import AttendanceSummary from "./AttendanceSummary"
 import type { Assignment, Student, Submission, ViewProps } from "./types"
 
 const tabs = [
@@ -60,10 +61,23 @@ function Attendance({ data, reload }: ViewProps) {
     data.sessions[0]
   const [id, setId] = useState(initial?._id || "")
   const [adding, setAdding] = useState(false)
+  const [summary, setSummary] = useState(false)
   const session = data.sessions.find((s) => s._id === id)
+
+  const toggle = (
+    <div role="group" aria-label="Ирцийн харагдац" className="inline-flex rounded-lg border border-border p-1">
+      {[false, true].map((v) => (
+        <button key={String(v)} type="button" aria-pressed={summary === v} onClick={() => setSummary(v)} className={`rounded-md px-4 py-1.5 text-sm font-medium ${summary === v ? "bg-foreground text-background" : "text-foreground hover:bg-muted"}`}>
+          {v ? "Нэгтгэл" : "Бүртгэх"}
+        </button>
+      ))}
+    </div>
+  )
+  if (summary) return <div className="space-y-5">{toggle}<AttendanceSummary sessions={data.sessions} students={data.students} /></div>
 
   return (
     <div className="space-y-5">
+      {toggle}
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-56 max-w-md">
           <label className={labelCls} htmlFor="session">Хичээл</label>

@@ -1,10 +1,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Pencil, Plus, Users, X } from "lucide-react"
+import { ClipboardCheck, Pencil, Plus, Users, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { buildSchedule, enrollmentLabel, weekdayNames, type WeeklySlot } from "@/lib/class-utils"
 import { call, field, fmtDate, labelCls, Pill, primary, weeklyText } from "@/components/classes/ui"
+import AttendanceSummary from "@/components/classes/AttendanceSummary"
+import type { Session, Student } from "@/components/classes/types"
 
 type Cls = {
   _id: string; name: string; program: string; teacherIds: string[]; startDate: string; endDate: string; weekly: WeeklySlot[]
@@ -27,6 +29,7 @@ export default function AdminClassesPage() {
   const [error, setError] = useState("")
   const [editing, setEditing] = useState<Cls | "new" | null>(null)
   const [openId, setOpenId] = useState("")
+  const [summaryId, setSummaryId] = useState("")
 
   const load = async () => {
     const r = await api("/api/admin/classes")
@@ -65,16 +68,31 @@ export default function AdminClassesPage() {
                     <p className="text-sm text-gray-600 dark:text-gray-300">Багш: {c.teacherIds.map(name).join(", ") || "оноогоогүй"} · {active}{c.capacity ? `/${c.capacity}` : ""} сурагч</p>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="outline" aria-expanded={openId === c._id} onClick={() => setOpenId(openId === c._id ? "" : c._id)}><Users className="h-4 w-4 mr-1" /> Сурагчид</Button>
+                    <Button size="sm" variant="outline" aria-expanded={openId === c._id} onClick={() => { setOpenId(openId === c._id ? "" : c._id); setSummaryId("") }}><Users className="h-4 w-4 mr-1" /> Сурагчид</Button>
+                    <Button size="sm" variant="outline" aria-expanded={summaryId === c._id} onClick={() => { setSummaryId(summaryId === c._id ? "" : c._id); setOpenId("") }}><ClipboardCheck className="h-4 w-4 mr-1" /> Ирц</Button>
                     <Button size="sm" variant="outline" onClick={() => setEditing(c)}><Pencil className="h-4 w-4 mr-1" /> Засах</Button>
                   </div>
                 </div>
+                {summaryId === c._id && <ClassAttendance classId={c._id} />}
                 {openId === c._id && <Enrollments cls={c} enr={enr} users={data.users} reload={load} />}
               </div>
             )
           })}
         </div>
       )}
+    </div>
+  )
+}
+
+function ClassAttendance({ classId }: { classId: string }) {
+  const [data, setData] = useState<{ sessions: Session[]; students: Student[] } | null>(null)
+  const [error, setError] = useState("")
+  useEffect(() => {
+    api(`/api/admin/classes/${classId}`).then((r) => (r.ok ? setData(r.data) : setError(r.message)))
+  }, [classId])
+  return (
+    <div className="mt-4 border-t border-gray-200 dark:border-gray-700 pt-4">
+      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : data ? <AttendanceSummary {...data} /> : <p className="text-sm text-gray-600 dark:text-gray-300">Ачаалж байна...</p>}
     </div>
   )
 }
