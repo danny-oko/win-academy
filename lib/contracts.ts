@@ -48,8 +48,8 @@ export async function getSettings() {
   const s: any = await ContractSettings.findOne({ key: "main" }).lean()
   return {
     enabled: s?.enabled === true,
-    vat: s ? s.vat !== false : true,
-    bankInfo: s?.bankInfo || "",
+    vat: s?.vat === true,
+    bank: { name: s?.bank?.name || "", account: s?.bank?.account || "", iban: s?.bank?.iban || "", holder: s?.bank?.holder || "" },
     template: s?.template || defaultContractTemplate,
   }
 }
@@ -99,12 +99,12 @@ export function composeContract(a: Applicant, e: Exclude<Awaited<ReturnType<type
   const today = todayUB()
   const payments = buildPayments({ price: program.price, fullPrice: e.fullPrice, startDate: cls.startDate, today, vat: s.vat }, a.plan)
   const total = payments.reduce((t, p) => t + p.total, 0)
-  const vatNote = s.vat ? "НӨАТ (10%) орсон дүн" : "НӨАТ ногдуулаагүй дүн"
+  const vatNote = s.vat ? " (НӨАТ 10% орсон дүн)" : ""
   const dot = (d: string) => d.replace(/-/g, ".")
   const terms =
     a.plan === "full"
-      ? `Суралцагч сургалтын төлбөр ${money(total)}-ийг (${vatNote}) бүтнээр нь урьдчилан төлнө.`
-      : `Суралцагч сургалтын төлбөр ${money(total)}-ийг (${vatNote}) 3 хувааж төлнө: ` +
+      ? `Суралцагч сургалтын төлбөр ${money(total)}${vatNote}-ийг бүтнээр нь урьдчилан төлнө.`
+      : `Суралцагч сургалтын төлбөр ${money(total)}${vatNote}-ийг 3 хувааж төлнө: ` +
         payments.map((p) => `${p.n}-р төлбөр ${money(p.total)}, ${p.n === 1 ? `элсэх үед буюу ${dot(p.dueDate)}-ны дотор` : `${dot(p.dueDate)}-ны дотор`}`).join("; ") + "."
   const values: Record<string, string> = {
     дугаар: number, огноо: dot(today), овог: a.lastName, нэр: a.firstName, регистр: REGISTER_MARK, утас: a.phone, хаяг: a.address,

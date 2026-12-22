@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { Loader2, Printer } from "lucide-react"
+import { Check, Copy, Loader2, Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { QRCodeDisplay } from "@/components/QRCodeDisplay"
 import ContractPrint, { type ContractData } from "@/components/contracts/ContractPrint"
@@ -11,11 +11,12 @@ import { call, fmtDate, panel, Pill, primary } from "@/components/classes/ui"
 import { formatDateTimeUB, todayUB } from "@/lib/class-utils"
 import { money } from "@/lib/contract-utils"
 
+type Bank = { name: string; account: string; iban: string; holder: string }
 type Invoice = { qrText: string; qrImage: string; urls: { name: string; description: string; link: string }[] }
 
 export default function ContractPage() {
   const { id } = useParams<{ id: string }>()
-  const [data, setData] = useState<{ contract: ContractData; qpay: boolean; bankInfo: string } | null>(null)
+  const [data, setData] = useState<{ contract: ContractData; qpay: boolean; bank: Bank | null } | null>(null)
   const [pay, setPay] = useState<{ n: number; total: number; invoice: Invoice } | null>(null)
   const [error, setError] = useState("")
   const [msg, setMsg] = useState("")
@@ -64,6 +65,14 @@ export default function ContractPage() {
     setBusy(false)
   }
 
+  const claim = async () => {
+    setBusy(true)
+    const r = await call(`/api/contracts/${id}/claim`, "POST")
+    setError(r.ok ? "" : r.message)
+    await load()
+    setBusy(false)
+  }
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 print:max-w-none print:p-0">
       <div className="space-y-6 print:hidden">
@@ -94,14 +103,26 @@ export default function ContractPage() {
           {due && c.status !== "cancelled" && !pay && (
             <div className="mt-4 space-y-3">
               {data.qpay && <Button size="lg" className={`w-full sm:w-auto ${primary}`} disabled={busy} onClick={start}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}QPay-ээр {money(due.total)} төлөх</Button>}
-              {data.bankInfo && (
-                <div className="rounded-lg bg-muted p-3 text-sm text-foreground">
-                  <p className="font-semibold">{data.qpay ? "Эсвэл байгууллагын дансаар" : "Байгууллагын дансаар төлөх"}</p>
-                  <p className="whitespace-pre-line">{data.bankInfo}</p>
-                  <p className="mt-1">Гүйлгээний утга: <b>{c.number}-{due.n}</b>. Орсны дараа академи баталгаажуулна.</p>
+              {data.bank && (
+                <div className="rounded-lg bg-muted p-4 text-sm text-foreground">
+                  <p className="font-semibold">{data.qpay ? "Эсвэл дансаар шилжүүлэх" : "Дансаар шилжүүлэх"}</p>
+                  <p className="mt-1 text-muted-foreground">Банкны аппаа нээгээд доорхыг хуулж буулгана уу.</p>
+                  <dl className="mt-2 divide-y divide-border">
+                    <CopyRow label="Банк" value={data.bank.name} />
+                    {data.bank.iban && <CopyRow label="IBAN" value={data.bank.iban} />}
+                    <CopyRow label="Данс" value={data.bank.account} />
+                    <CopyRow label="Хүлээн авагч" value={data.bank.holder} />
+                    <CopyRow label="Дүн" value={money(due.total)} copy={String(due.total)} />
+                    <CopyRow label="Гүйлгээний утга" value={`${c.number}-${due.n}`} />
+                  </dl>
+                  {due.claimedAt ? (
+                    <p className="mt-3 font-medium">Мэдэгдлийг хүлээж авлаа. Академи дансаа шалгаад баталгаажуулна.</p>
+                  ) : (
+                    <Button variant="outline" className="mt-3" disabled={busy} onClick={claim}>Би шилжүүлсэн</Button>
+                  )}
                 </div>
               )}
-              {!data.qpay && !data.bankInfo && <p className="text-sm text-foreground">Төлбөр төлөхийн тулд академитай холбогдоно уу: 9016-6060, 9098-6060, 8811-8029.</p>}
+              {!data.qpay && !data.bank && <p className="text-sm text-foreground">Төлбөр төлөхийн тулд академитай холбогдоно уу: 9016-6060, 9098-6060, 8811-8029.</p>}
             </div>
           )}
           {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
@@ -128,6 +149,30 @@ export default function ContractPage() {
         </div>
       </div>
       <div className="mt-8 rounded-xl border border-border bg-white p-6 print:m-0 print:border-0 print:p-0"><ContractPrint c={c} /></div>
+    </div>
+  )
+}
+
+function CopyRow({ label, value, copy = value }: { label: string; value: string; copy?: string }) {
+  const [done, setDone] = useState(false)
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(copy)
+      setDone(true)
+      setTimeout(() => setDone(false), 2000)
+    } catch {
+      // Хуулах эрхгүй бол хэрэглэгч гараар сонгож хуулна
+    }
+  }
+  return (
+    <div className="flex items-center justify-between gap-3 py-1.5">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="flex min-w-0 items-center gap-1 font-semibold">
+        <span className="break-words text-right">{value}</span>
+        <button type="button" onClick={onCopy} aria-label={done ? `${label} хуулагдлаа` : `${label} хуулах`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md hover:bg-background">
+          {done ? <Check className="h-4 w-4 text-green-700" /> : <Copy className="h-4 w-4" />}
+        </button>
+      </dd>
     </div>
   )
 }

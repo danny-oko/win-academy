@@ -73,7 +73,7 @@ export async function getEnrollmentState(p: InPersonProgram) {
     await dbConnect()
     const s: any = await ContractSettings.findOne({ key: "main" }).select("enabled vat").lean()
     const open = s?.enabled === true && !!(await ClassGroup.exists({ _id: p.classId, archived: false, enrollmentOpen: true, endDate: { $gte: todayUB() } }))
-    return { open, vat: open && s.vat !== false }
+    return { open, vat: open && s.vat === true }
   } catch {
     return closed
   }

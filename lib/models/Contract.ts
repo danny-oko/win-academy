@@ -9,6 +9,7 @@ const paymentSchema = new mongoose.Schema(
     total: { type: Number, required: true },
     status: { type: String, enum: ["unpaid", "paid"], default: "unpaid" },
     paidAt: Date,
+    claimedAt: Date, // суралцагч «дансаар шилжүүлсэн» гэж мэдэгдсэн
     method: { type: String, enum: ["qpay", "manual"] },
     invoice: { id: String, qrText: String, qrImage: String, urls: [{ _id: false, name: String, description: String, link: String }], createdAt: Date },
   },

@@ -10,7 +10,7 @@ import { money } from "@/lib/contract-utils"
 import { contractFields } from "@/lib/contract-template"
 
 type Row = Omit<ContractData, "body" | "signature"> & { createdAt: string }
-type Settings = { enabled: boolean; vat: boolean; bankInfo: string; template: string }
+type Settings = { enabled: boolean; vat: boolean; bank: { name: string; account: string; iban: string; holder: string }; template: string }
 const card = "bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700"
 const api = (url: string, method = "GET", body?: unknown) => call(url, method, body, { Authorization: `Bearer ${localStorage.getItem("adminToken") || ""}` })
 
@@ -62,6 +62,7 @@ export default function AdminContractsPage() {
             {open.payments.map((p) => (
               <li key={p.n} className="flex flex-wrap items-center gap-3 py-2 text-sm text-gray-900 dark:text-white">
                 <span className="w-44">{p.n}-р төлбөр, {fmtDate(p.dueDate)}</span><b>{money(p.total)}</b>{p.vat > 0 && <span className="text-gray-600 dark:text-gray-300">({money(p.base)} + НӨАТ {money(p.vat)})</span>}
+                {p.status === "unpaid" && p.claimedAt && <Pill tone="yellow">Шилжүүлсэн гэсэн: {formatDateTimeUB(p.claimedAt)}</Pill>}
                 {p.status === "paid" ? <Pill tone="green">{p.method === "manual" ? "Дансаар" : "QPay"} {p.paidAt && formatDateTimeUB(p.paidAt)}</Pill>
                   : open.status !== "cancelled" && open.payments.find((x) => x.status === "unpaid")?.n === p.n && <Button size="sm" variant="outline" onClick={() => act({ action: "paid", n: p.n }, `${money(p.total)} байгууллагын дансанд орсныг шалгасан уу? Бүртгэсний дараа буцаах боломжгүй.`)}>Дансаар орсныг бүртгэх</Button>}
               </li>
@@ -86,7 +87,7 @@ export default function AdminContractsPage() {
                     <td className="px-4 py-3">{c.lastName} {c.firstName}<span className="block text-gray-600 dark:text-gray-300">{c.phone}</span></td>
                     <td className="px-4 py-3">{c.programTitle}{c.enrollNote && <span className="block"><Pill tone="red">Анхаарах</Pill></span>}</td>
                     <td className="whitespace-nowrap px-4 py-3">{money(sum(c.payments.filter((p) => p.status === "paid")))}<span className="block text-gray-600 dark:text-gray-300">/ {money(sum(c.payments))}</span></td>
-                    <td className="whitespace-nowrap px-4 py-3">{c.status === "cancelled" ? <Pill tone="gray">Цуцалсан</Pill> : !next ? <Pill tone="green">Бүрэн төлсөн</Pill> : <Pill tone={next.dueDate < today ? "red" : c.status === "signed" ? "yellow" : "gray"}>{next.n}-р: {fmtDate(next.dueDate)}</Pill>}</td>
+                    <td className="whitespace-nowrap px-4 py-3">{c.status === "cancelled" ? <Pill tone="gray">Цуцалсан</Pill> : !next ? <Pill tone="green">Бүрэн төлсөн</Pill> : <Pill tone={next.dueDate < today ? "red" : c.status === "signed" ? "yellow" : "gray"}>{next.n}-р: {fmtDate(next.dueDate)}</Pill>}{next?.claimedAt && <span className="mt-1 block"><Pill tone="yellow">Дансаа шалгах</Pill></span>}</td>
                     <td className="px-4 py-3"><Button size="sm" variant="outline" onClick={() => view(c._id)}>Харах</Button></td>
                   </tr>
                 )
@@ -117,8 +118,13 @@ function SettingsForm() {
       <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" checked={s.vat} onChange={(e) => setS({ ...s, vat: e.target.checked })} /><span><b>Академи НӨАТ суутган төлөгч</b><br />Чагттай бол үнэ дээр 10% нэмнэ. Татварын албанд НӨАТ төлөгчөөр бүртгэлгүй бол чагтыг авна.</span></label>
       <p className="text-sm">QPay: {qpay ? <Pill tone="green">Холбогдсон тохиргоотой</Pill> : <Pill tone="yellow">Vercel дээр тохируулаагүй</Pill>}</p>
       <div>
-        <label className={labelCls} htmlFor="bank">Байгууллагын данс (хоосон бол харагдахгүй)</label>
-        <textarea id="bank" rows={3} className={field} value={s.bankInfo} onChange={(e) => setS({ ...s, bankInfo: e.target.value })} placeholder={"Банк\nДансны дугаар\nХүлээн авагч: Вин энтерпрайс ХХК"} />
+        <p className={labelCls}>Байгууллагын данс (хоосон бол дансаар төлөх хэсэг харагдахгүй)</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([["name", "Банк", "ж: Хаан банк"], ["account", "Дансны дугаар", ""], ["iban", "IBAN (заавал биш)", "ж: MN..."], ["holder", "Хүлээн авагч", "Вин энтерпрайс ХХК"]] as const).map(([k, l, ph]) => (
+            <div key={k}><label className="mb-1 block text-xs" htmlFor={`b-${k}`}>{l}</label><input id={`b-${k}`} className={field} placeholder={ph} value={s.bank[k]} onChange={(e) => setS({ ...s, bank: { ...s.bank, [k]: e.target.value } })} /></div>
+          ))}
+        </div>
+        <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">Гэрээ байгуулж буй компанийн нэр дээрх дансыг оруулна.</p>
       </div>
       <div>
         <label className={labelCls} htmlFor="tpl">Гэрээний загвар</label>

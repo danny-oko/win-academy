@@ -31,10 +31,16 @@ export async function PUT(request: NextRequest) {
     if (unknown) return fail(`{{${unknown}}} гэсэн талбар байхгүй`)
     const missing = required.find((k) => !used.includes(k))
     if (missing) return fail(`Гэрээнд {{${missing}}} талбар заавал байна`)
+    const bank = { name: text(b.bank?.name, 80), account: text(b.bank?.account, 40).replace(/\s/g, ""), iban: text(b.bank?.iban, 40).replace(/\s/g, "").toUpperCase(), holder: text(b.bank?.holder, 120) }
+    if (Object.values(bank).some(Boolean)) {
+      if (!bank.name || !bank.holder) return fail("Банкны нэр, хүлээн авагчийн нэрийг бүрэн оруулна уу")
+      if (!/^\d{6,20}$/.test(bank.account)) return fail("Дансны дугаар зөвхөн тооноос бүрдэнэ")
+      if (bank.iban && !/^[A-Z0-9]{6,34}$/.test(bank.iban)) return fail("IBAN буруу байна")
+    }
     await dbConnect()
     await ContractSettings.updateOne(
       { key: "main" },
-      { $set: { enabled: b.enabled === true, vat: b.vat === true, bankInfo: text(b.bankInfo, 500), template } },
+      { $set: { enabled: b.enabled === true, vat: b.vat === true, bank, template } },
       { upsert: true }
     )
     return NextResponse.json({ settings: await getSettings() })

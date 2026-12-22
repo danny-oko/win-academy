@@ -4,7 +4,7 @@ import { formatDateTimeUB } from "@/lib/class-utils"
 export type ContractData = {
   _id: string; number: string; programTitle: string; classId: string | null; status: "signed" | "active" | "cancelled"; plan: string; enrollNote: string
   lastName: string; firstName: string; phone: string; guardian?: { name: string; phone: string; relation: string }
-  payments: { n: number; dueDate: string; base: number; vat: number; total: number; status: "paid" | "unpaid"; paidAt?: string; method?: string }[]
+  payments: { n: number; dueDate: string; base: number; vat: number; total: number; status: "paid" | "unpaid"; paidAt?: string; claimedAt?: string; method?: string }[]
   body: string; signature: string; hash: string; signedAt: string
 }
 

@@ -22,8 +22,8 @@ export async function GET(request: NextRequest, { params }: Ctx) {
         console.error("QPay check error:", (error as Error).message)
       }
     }
-    const { bankInfo } = await getSettings()
-    return NextResponse.json(plain({ contract: contractView(contract), qpay: qpayReady(), bankInfo }), { headers: { "Cache-Control": "no-store" } })
+    const { bank } = await getSettings()
+    return NextResponse.json(plain({ contract: contractView(contract), qpay: qpayReady(), bank: bank.account ? bank : null }), { headers: { "Cache-Control": "no-store" } })
   } catch (error) {
     console.error("Contract error:", (error as Error).message)
     return fail("Мэдээлэл ачаалахад алдаа гарлаа", 500)
