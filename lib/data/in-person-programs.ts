@@ -55,7 +55,7 @@ export interface InPersonProgram {
 export const academyContact = {
   address: "Чингэлтэй дүүрэг, 2-р хороо, Урт цагааны уулзвар, Pearl Tower Б корпус, 11 давхар, 1101 тоот",
   addressShort: "Pearl Tower Б корпус, 1101 тоот",
-  phones: ["9016-6060", "9098-6060", "8811-8029"],
+  phones: ["9098-6060", "9016-6060", "8811-8029"],
   email: "info@winacademy.mn",
   mapEmbed:
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2673.878725907889!2d106.9034160764108!3d47.919383971220334!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x5d9693a886ad7cad%3A0x124c9120b5666cdc!2sWin%20academy!5e1!3m2!1sen!2smn!4v1756355104950!5m2!1sen!2smn",
