@@ -131,7 +131,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Left Side - Mongolian Title and Navigation */}
-            <div className="flex items-center space-x-8">
+            <div className="flex min-w-0 items-center space-x-3 xl:space-x-4">
               {/* Admin Title */}
               <div className="flex-shrink-0">
                 <h1 className="text-xl font-bold text-gray-900 dark:text-white">
@@ -140,10 +140,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               </div>
               
               {/* Admin Navigation */}
-                                   <nav className="flex min-w-0 space-x-0 xl:space-x-1 overflow-x-auto">
+                                   <nav className="flex min-w-0 overflow-x-auto">
                        <a 
                          href="/admin" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                         className={`px-2.5 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname === "/admin" 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -153,7 +153,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        </a>
                        <a 
                          href="/admin/courses" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                         className={`px-2.5 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname === "/admin/courses" 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -164,7 +164,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
                        <a 
                          href="/admin/users" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                         className={`px-2.5 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname === "/admin/users" 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -174,7 +174,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        </a>
                        <a 
                          href="/admin/orders" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                         className={`px-2.5 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname === "/admin/orders" 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -184,7 +184,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        </a>
                        <a 
                          href="/admin/programs" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                         className={`px-2.5 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname?.startsWith("/admin/programs") 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -194,7 +194,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        </a>
                        <a 
                          href="/admin/classes" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                         className={`px-2.5 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname?.startsWith("/admin/classes") 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -204,7 +204,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        </a>
                        <a 
                          href="/admin/contracts" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                         className={`px-2.5 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname?.startsWith("/admin/contracts") 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -214,7 +214,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        </a>
                        <a 
                          href="/admin/posts" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                         className={`px-2.5 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname?.startsWith("/admin/posts") 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -224,7 +224,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        </a>
                        <a 
                          href="/admin/resources" 
-                         className={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                         className={`px-2.5 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                            pathname?.startsWith("/admin/resources") 
                              ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
                              : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
@@ -232,12 +232,22 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                        >
                          Гарын авлага
                        </a>
+                       <a 
+                         href="/admin/chatbot" 
+                         className={`px-2.5 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
+                           pathname?.startsWith("/admin/chatbot") 
+                             ? "text-red-600 bg-red-50 dark:bg-red-900/20" 
+                             : "text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"
+                         }`}
+                       >
+                         Чатбот
+                       </a>
 
                      </nav>
             </div>
             
             {/* Right Side - Logout Button */}
-            <div className="flex items-center">
+            <div className="ml-3 flex shrink-0 items-center">
               <button
                 onClick={() => {
                   localStorage.removeItem("adminToken")

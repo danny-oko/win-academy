@@ -5,6 +5,7 @@ import AuthSessionProvider from "@/components/session-provider"
 import { LanguageProvider } from "@/contexts/language-context"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
+import ChatWidget from "@/components/chat/ChatWidget"
 import "./globals.css"
 import "./admin-hide.css"
 import type { Metadata } from 'next'
@@ -124,6 +125,7 @@ export default function RootLayout({
                 </main>
                 <Footer />
               </div>
+              <ChatWidget />
             </ThemeProvider>
           </AuthSessionProvider>
         </LanguageProvider>
