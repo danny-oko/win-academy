@@ -8,7 +8,7 @@ export const messengerUrl = "https://m.me/winacademymn"
 
 /** Зөвхөн манай сайтын зам, утас, газрын зургийг холбоос болгоно. HTML-ийг хэзээ ч ажиллуулахгүй. */
 export function RichText({ text }: { text: string }) {
-  const parts = text.split(/(https:\/\/maps\.app\.goo\.gl\/\w+|(?:https:\/\/(?:www\.)?winacademy\.mn)?\/(?:in-person|courses|enroll|news|resources|about|register)(?:\/[\w-]+)*|\b\d{4}-\d{4}\b)/g)
+  const parts = text.split(/(https:\/\/maps\.app\.goo\.gl\/\w+|(?:https:\/\/(?:www\.)?winacademy\.mn)?\/(?:in-person|consulting|courses|enroll|news|resources|about|register)(?:\/[\w-]+)*|\b\d{4}-\d{4}\b)/g)
   return (
     <>
       {parts.map((p, i) => {

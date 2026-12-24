@@ -21,6 +21,7 @@ const navItems = [
   { href: "/", key: "nav.home" },
   { href: "/in-person", key: "nav.inPerson" },
   { href: "/courses", key: "nav.courses" },
+  { href: "/consulting", key: "nav.consulting" },
   { href: "/news", key: "nav.news" },
   { href: "/resources", key: "nav.resources" },
   { href: "/about", key: "nav.about" },
@@ -124,7 +125,7 @@ export default function Navbar() {
             <Logo size="lg" showText={false} />
 
             {/* Navigation Links - closer to logo */}
-            <div className="hidden lg:flex items-center space-x-5 xl:space-x-6">
+            <div className="hidden min-[1140px]:flex items-center space-x-5 xl:space-x-6">
               {navItems.map((item) => {
                 const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href)
                 return (
@@ -143,7 +144,7 @@ export default function Navbar() {
           </div>
 
           {/* Right - User Controls - more gathered and left-sided */}
-          <div className="hidden lg:flex items-center space-x-3">
+          <div className="hidden min-[1140px]:flex items-center space-x-3">
             <Button
               variant="ghost"
               size="icon"
@@ -205,7 +206,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="lg:hidden flex items-center relative z-[80]">
+          <div className="min-[1140px]:hidden flex items-center relative z-[80]">
             <Button
               variant="ghost"
               size="icon"
@@ -225,14 +226,14 @@ export default function Navbar() {
         {/* Mobile Menu Backdrop */}
         {isMobileMenuOpen && (
           <div 
-            className="fixed inset-0 bg-black/20 dark:bg-black/40 z-[45] lg:hidden"
+            className="fixed inset-0 bg-black/20 dark:bg-black/40 z-[45] min-[1140px]:hidden"
             onClick={() => setIsMobileMenuOpen(false)}
           />
         )}
 
         {/* Mobile Menu Dropdown */}
         <div 
-          className={`block lg:hidden fixed top-16 right-0 h-[calc(100vh-4rem)] w-80 max-w-[85vw] z-[50] bg-white dark:!bg-black border-l border-gray-200 dark:!border-gray-800 shadow-2xl transition-all duration-300 ease-in-out transform ${
+          className={`block min-[1140px]:hidden fixed top-16 right-0 h-[calc(100vh-4rem)] w-80 max-w-[85vw] z-[50] bg-white dark:!bg-black border-l border-gray-200 dark:!border-gray-800 shadow-2xl transition-all duration-300 ease-in-out transform ${
             isMobileMenuOpen 
               ? 'opacity-100 translate-x-0' 
               : 'opacity-0 translate-x-full pointer-events-none'

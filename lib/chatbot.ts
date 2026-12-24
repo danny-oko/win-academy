@@ -6,6 +6,7 @@ import CourseModel from "@/lib/models/Course"
 import { getEnrollmentState, getPublishedPrograms } from "@/lib/in-person"
 import { academyContact, getProgramStatus } from "@/lib/data/in-person-programs"
 import { todayUB, weekdayNames, weekdayOf } from "@/lib/class-utils"
+import { aiTraining, consultingPhone, marketingConsulting } from "@/lib/data/consulting"
 import { money } from "@/lib/contract-utils"
 import { decrypt } from "@/lib/contracts"
 
@@ -163,12 +164,21 @@ export async function buildPrompt(faq: string) {
 Газрын зураг: ${academyContact.mapUrl}
 
 ## Сайтын хуудсууд
-Танхимын сургалт /in-person, Онлайн курс /courses, Сурагчдын бүтээл ба мэдээ /news, Үнэгүй гарын авлага /resources, Бидний тухай /about, Бүртгүүлэх /register
+Танхимын сургалт /in-person, Онлайн курс /courses, Консалтинг (байгууллагад) /consulting, Сурагчдын бүтээл ба мэдээ /news, Үнэгүй гарын авлага /resources, Бидний тухай /about, Бүртгүүлэх /register
 
 ## Танхимын сургалтууд
 ${programText || "Одоогоор элсэлт авч буй танхимын сургалт алга.\n"}
 ## Онлайн курсүүд
 ${courseText || "Одоогоор онлайн курс алга.\n"}
+## Консалтинг, байгууллагын үйлчилгээ
+Хуудас: /consulting
+Утас: ${consultingPhone} (консалтингийн асуултад зөвхөн энэ дугаарыг хэлнэ)
+Үнэ: сайтад зарлаагүй, утсаар лавлана
+${[marketingConsulting, aiTraining].map((s) => `### ${s.title}\n${s.areas.map((a) => `${a.title}: ${a.items.join("; ")}`).join("\n")}`).join("\n")}
+${aiTraining.onsite.title}: ${aiTraining.onsite.text}
+Хэнд: ${aiTraining.audience.join("; ")}
+Туршлага: ${marketingConsulting.why.slice(0, 2).map((w) => w.text).join(" ")}
+
 ## Асуулт, хариулт
 ${ownFaq || "—"}`
 }

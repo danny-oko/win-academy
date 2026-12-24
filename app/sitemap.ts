@@ -36,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }))
 
-  const staticPages = ['/in-person', '/news', '/resources', '/about'].map((path) => ({
+  const staticPages = ['/in-person', '/consulting', '/news', '/resources', '/about'].map((path) => ({
     url: `https://winacademy.mn${path}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,

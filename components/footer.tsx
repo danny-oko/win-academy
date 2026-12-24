@@ -56,6 +56,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/consulting" className="hover:text-[#FF344A]">
+                  {t("nav.consulting")}
+                </Link>
+              </li>
+              <li>
                 <Link href="/news" className="hover:text-[#FF344A]">
                   {t("nav.news")}
                 </Link>
