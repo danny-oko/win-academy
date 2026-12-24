@@ -6,7 +6,7 @@ import { Bubbles, type Msg } from "@/components/chat/ChatParts"
 import { call, field, labelCls, Pill, primary } from "@/components/classes/ui"
 import { formatDateTimeUB } from "@/lib/class-utils"
 
-type Settings = { enabled: boolean; faq: string; monthlyLimit: number }
+type Settings = { enabled: boolean; faq: string; monthlyLimit: number; keyHint: string }
 type Chat = { _id: string; messages: { role: "user" | "assistant"; text: string }[]; needsHuman: boolean; page: string; updatedAt: string }
 type Data = { settings: Settings; usage: { messages: number; usd: number }; chats: Chat[]; ready: boolean }
 const card = "bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700"
@@ -33,13 +33,14 @@ export default function AdminChatbotPage() {
         ))}
       </div>
       {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
-      {!data ? !error && <p className={muted}>Ачаалж байна...</p> : tab === "settings" ? <SettingsTab data={data} /> : <Chats chats={data.chats} />}
+      {!data ? !error && <p className={muted}>Ачаалж байна...</p> : tab === "settings" ? <SettingsTab data={data} reload={load} /> : <Chats chats={data.chats} />}
     </div>
   )
 }
 
-function SettingsTab({ data }: { data: Data }) {
+function SettingsTab({ data, reload }: { data: Data; reload: () => Promise<void> }) {
   const [s, setS] = useState(data.settings)
+  useEffect(() => { if (!data.settings.enabled) setS((v) => ({ ...v, enabled: false })) }, [data.settings.enabled])
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const [saving, setSaving] = useState(false)
   const save = async () => {
@@ -51,7 +52,7 @@ function SettingsTab({ data }: { data: Data }) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
       <div className={`${card} min-w-0 space-y-6 p-5 text-gray-900 dark:text-white`}>
-        <p className="text-sm">API түлхүүр: {data.ready ? <Pill tone="green">Тохируулсан</Pill> : <Pill tone="yellow">Vercel дээр ANTHROPIC_API_KEY тохируулаагүй</Pill>}</p>
+        <KeyForm ready={data.ready} hint={data.settings.keyHint} reload={reload} />
         <label className="flex items-start gap-3 text-sm">
           <input type="checkbox" className="mt-1" checked={s.enabled} disabled={!data.ready && !s.enabled} onChange={(e) => setS({ ...s, enabled: e.target.checked })} />
           <span><b>Чатботыг сайтад харуулах</b><br />Эхлээд хажуугийн хэсэгт туршаад, дараа нь чагтлаарай.</span>
@@ -73,6 +74,32 @@ function SettingsTab({ data }: { data: Data }) {
       </div>
       <TestChat faq={s.faq} ready={data.ready} />
     </div>
+  )
+}
+
+function KeyForm({ ready, hint, reload }: { ready: boolean; hint: string; reload: () => Promise<void> }) {
+  const [value, setValue] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
+  const run = async (method: "PUT" | "DELETE") => {
+    if (method === "DELETE" && !window.confirm("Түлхүүрийг устгавал чатбот унтарна. Устгах уу?")) return
+    setBusy(true)
+    const r = await api("/api/admin/chatbot/key", method, method === "PUT" ? { apiKey: value.trim() } : undefined)
+    setBusy(false)
+    if (r.ok) { setValue(""); await reload() }
+    setMsg({ ok: r.ok, t: r.ok ? (method === "PUT" ? "Түлхүүр зөв, хадгаллаа." : "Түлхүүрийг устгалаа.") : r.message })
+  }
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); run("PUT") }} className="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+      <label className={labelCls} htmlFor="apikey">Claude API түлхүүр {ready ? <Pill tone="green">{hint ? `Тохируулсан …${hint}` : "Тохируулсан"}</Pill> : <Pill tone="yellow">Оруулаагүй</Pill>}</label>
+      <div className="flex gap-2">
+        <input id="apikey" type="password" autoComplete="new-password" spellCheck={false} data-1p-ignore className={field} placeholder={ready ? "Солих бол шинэ түлхүүрээ буулгана" : "sk-ant-… түлхүүрээ буулгана"} value={value} onChange={(e) => setValue(e.target.value)} />
+        <Button type="submit" className={primary} disabled={busy || !value.trim()}>{busy ? "Шалгаж байна" : "Хадгалах"}</Button>
+        {hint && <Button type="button" variant="outline" disabled={busy} onClick={() => run("DELETE")}>Устгах</Button>}
+      </div>
+      <p className={`mt-2 ${muted}`}>Шифрлэж хадгална. Хадгалсны дараа хэн ч, та ч дахин харах боломжгүй.</p>
+      {msg && <p role="status" className={`mt-1 text-sm ${msg.ok ? "text-green-700 dark:text-green-400" : "text-red-600"}`}>{msg.t}</p>}
+    </form>
   )
 }
 

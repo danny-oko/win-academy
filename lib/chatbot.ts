@@ -7,6 +7,7 @@ import { getEnrollmentState, getPublishedPrograms } from "@/lib/in-person"
 import { academyContact, getProgramStatus } from "@/lib/data/in-person-programs"
 import { todayUB, weekdayNames, weekdayOf } from "@/lib/class-utils"
 import { money } from "@/lib/contract-utils"
+import { decrypt } from "@/lib/contracts"
 
 export const MODEL = "claude-haiku-5-5"
 export const MAX_CHARS = 500
@@ -14,13 +15,25 @@ export const MAX_TURNS = 20 // нэг ярианд зочны бичих мес�
 const PER_VISITOR_DAY = 40
 const HISTORY = 12
 
-export const chatKeyReady = () => !!process.env.ANTHROPIC_API_KEY
+export const API_BASE = () => process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com"
+
+/** Админаас оруулсан түлхүүр, байхгүй бол Vercel-ийн ANTHROPIC_API_KEY. Хөтөч рүү хэзээ ч илгээхгүй. */
+async function getApiKey(): Promise<string> {
+  await dbConnect()
+  const s: any = await ChatSettings.findOne({ key: "main" }).select("apiKeyEnc").lean()
+  if (s?.apiKeyEnc) {
+    const k = decrypt(s.apiKeyEnc)
+    if (k.startsWith("sk-ant-")) return k
+  }
+  return process.env.ANTHROPIC_API_KEY || ""
+}
+export const chatKeyReady = async () => !!(await getApiKey())
 
 export async function getChatSettings() {
   await dbConnect()
   const s: any = await ChatSettings.findOne({ key: "main" }).lean()
   const d: any = new ChatSettings()
-  return { enabled: s?.enabled === true, faq: (s?.faq ?? d.faq) as string, monthlyLimit: (s?.monthlyLimit ?? d.monthlyLimit) as number }
+  return { enabled: s?.enabled === true, faq: (s?.faq ?? d.faq) as string, monthlyLimit: (s?.monthlyLimit ?? d.monthlyLimit) as number, keyHint: (s?.apiKeyHint || "") as string }
 }
 
 /** Регистр, картын дугаарыг хадгалах болон AI руу илгээхээс өмнө нууна. */
@@ -58,7 +71,7 @@ export async function reserve(ip: string, monthlyLimit: number): Promise<"ok" | 
     indexed = true
   }
   // IP хаягийг шууд хадгалахгүй, зөвхөн тухайн өдрийн hash
-  const who = createHmac("sha256", process.env.JWT_SECRET || process.env.ANTHROPIC_API_KEY || "chat").update(`${todayUB()}|${ip}`).digest("hex").slice(0, 32)
+  const who = createHmac("sha256", process.env.JWT_SECRET || process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "chat").update(`${todayUB()}|${ip}`).digest("hex").slice(0, 32)
   if (!(await bump(`ip-${who}`, PER_VISITOR_DAY, new Date(Date.now() + 48 * 3600e3)))) return "visitor"
   return (await bump(monthId(), monthlyLimit)) ? "ok" : "month"
 }
@@ -156,9 +169,10 @@ ${ownFaq || "—"}`
 export async function askClaude(system: string, messages: { role: "user" | "assistant"; text: string }[]) {
   let recent = messages.slice(-HISTORY)
   while (recent[0]?.role === "assistant") recent = recent.slice(1)
-  const res = await fetch(`${process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com"}/v1/messages`, {
+  const apiKey = await getApiKey()
+  const res = await fetch(`${API_BASE()}/v1/messages`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
+    headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({
       model: MODEL,
       max_tokens: 1200,

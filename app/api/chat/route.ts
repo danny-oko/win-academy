@@ -10,7 +10,7 @@ export const maxDuration = 30
 /** Чатбот зочдод харагдах эсэх */
 export async function GET() {
   try {
-    return NextResponse.json({ on: chatKeyReady() && (await getChatSettings()).enabled })
+    return NextResponse.json({ on: (await getChatSettings()).enabled && (await chatKeyReady()) })
   } catch {
     return NextResponse.json({ on: false })
   }
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   const site = request.headers.get("sec-fetch-site")
   if (site && site !== "same-origin") return fail("Буруу хүсэлт", 403)
   try {
-    if (!chatKeyReady()) return fail("Чатбот идэвхгүй байна", 503)
+    if (!(await chatKeyReady())) return fail("Чатбот идэвхгүй байна", 503)
     const settings = await getChatSettings()
     if (!settings.enabled) return fail("Чатбот идэвхгүй байна", 503)
 

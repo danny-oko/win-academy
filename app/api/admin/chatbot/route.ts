@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
       getMonthUsage(),
       ChatConversation.find({}).sort({ updatedAt: -1 }).limit(200).select("-key").lean(),
     ])
-    return NextResponse.json(plain({ settings, usage, chats, ready: chatKeyReady() }))
+    return NextResponse.json(plain({ settings, usage, chats, ready: await chatKeyReady() }))
   } catch (error) {
     console.error("Chatbot admin error:", (error as Error).message)
     return fail("Алдаа гарлаа", 500)
@@ -29,7 +29,7 @@ export async function PUT(request: NextRequest) {
     if (faq.length > 20000) return fail("Асуулт, хариулт 20,000 тэмдэгтээс хэтэрсэн байна")
     const monthlyLimit = Math.floor(Number(b.monthlyLimit))
     if (!(monthlyLimit >= 1 && monthlyLimit <= 50000)) return fail("Сарын хязгаар 1–50,000 хооронд байна")
-    if (b.enabled === true && !chatKeyReady()) return fail("Эхлээд Vercel дээр ANTHROPIC_API_KEY тохируулна уу")
+    if (b.enabled === true && !(await chatKeyReady())) return fail("Эхлээд API түлхүүрээ оруулна уу")
     await getChatSettings() // холболт
     await ChatSettings.updateOne({ key: "main" }, { $set: { enabled: b.enabled === true, faq, monthlyLimit } }, { upsert: true })
     return NextResponse.json({ settings: await getChatSettings() })

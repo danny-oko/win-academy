@@ -8,7 +8,7 @@ export const maxDuration = 30
 export async function POST(request: NextRequest) {
   const denied = requireClassAdmin(request)
   if (denied) return denied
-  if (!chatKeyReady()) return fail("Эхлээд Vercel дээр ANTHROPIC_API_KEY тохируулна уу", 503)
+  if (!(await chatKeyReady())) return fail("Эхлээд API түлхүүрээ оруулна уу", 503)
   try {
     const b = await request.json()
     const messages = (Array.isArray(b.messages) ? b.messages : [])
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     const m = (error as Error).message
     console.error("Chatbot test error:", m)
     // Админд шалтгааныг ойлгомжтой хэлнэ
-    if (/ 401 /.test(m)) return fail("API түлхүүр буруу байна. Vercel дээрх ANTHROPIC_API_KEY-г шалгана уу", 502)
+    if (/ 401 /.test(m)) return fail("API түлхүүр буруу байна. Шинээр оруулна уу", 502)
     if (/credit|billing/i.test(m)) return fail("Claude Console-ийн кредит дууссан байна. Цэнэглэнэ үү", 502)
     if (/ 429 | 529 /.test(m)) return fail("AI үйлчилгээ ачаалалтай байна. Түр хүлээгээд дахин оролдоно уу", 502)
     return fail("AI хариулсангүй. Дахин оролдоно уу", 502)
