@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Bubbles, type Msg } from "@/components/chat/ChatParts"
 import { call, field, labelCls, Pill, primary } from "@/components/classes/ui"
@@ -105,6 +105,8 @@ function KeyForm({ ready, hint, reload }: { ready: boolean; hint: string; reload
 
 function TestChat({ faq, ready }: { faq: string; ready: boolean }) {
   const [messages, setMessages] = useState<Msg[]>([])
+  const listRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight }) }, [messages])
   const [input, setInput] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -125,7 +127,7 @@ function TestChat({ faq, ready }: { faq: string; ready: boolean }) {
         {messages.length > 0 && <Button size="sm" variant="outline" onClick={() => setMessages([])}>Цэвэрлэх</Button>}
       </div>
       <p className={`mt-1 ${muted}`}>{ready ? "Зөвхөн танд харагдана. Хадгалаагүй асуулт, хариултаа ч туршина." : "API түлхүүр тохируулсны дараа туршина."}</p>
-      <div className="my-4 max-h-[420px] space-y-3 overflow-y-auto"><Bubbles messages={messages} busy={busy} /></div>
+      <div ref={listRef} className="my-4 max-h-[420px] space-y-3 overflow-y-auto"><Bubbles messages={messages} busy={busy} /></div>
       {error && <p role="alert" className="mb-2 text-sm text-red-600">{error}</p>}
       <form onSubmit={send} className="flex gap-2">
         <input className={field} aria-label="Туршилтын асуулт" maxLength={500} disabled={!ready} value={input} onChange={(e) => setInput(e.target.value)} placeholder="ж: Дизайны сургалт хэзээ эхлэх вэ?" />
