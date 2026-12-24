@@ -6,14 +6,15 @@ import { academyContact } from "@/lib/data/in-person-programs"
 export type Msg = { role: "user" | "assistant"; text: string; needsHuman?: boolean }
 export const messengerUrl = "https://m.me/winacademymn"
 
-/** Зөвхөн манай сайтын зам ба утасны дугаарыг холбоос болгоно. HTML-ийг хэзээ ч ажиллуулахгүй. */
+/** Зөвхөн манай сайтын зам, утас, газрын зургийг холбоос болгоно. HTML-ийг хэзээ ч ажиллуулахгүй. */
 export function RichText({ text }: { text: string }) {
-  const parts = text.split(/((?:https:\/\/(?:www\.)?winacademy\.mn)?\/(?:in-person|courses|enroll|news|resources|about|register)(?:\/[\w-]+)*|\b\d{4}-\d{4}\b)/g)
+  const parts = text.split(/(https:\/\/maps\.app\.goo\.gl\/\w+|(?:https:\/\/(?:www\.)?winacademy\.mn)?\/(?:in-person|courses|enroll|news|resources|about|register)(?:\/[\w-]+)*|\b\d{4}-\d{4}\b)/g)
   return (
     <>
       {parts.map((p, i) => {
         if (i % 2 === 0) return p
         if (/^\d/.test(p)) return academyContact.phones.includes(p) ? <a key={i} href={`tel:${p.replace("-", "")}`} className="font-semibold underline">{p}</a> : p
+        if (p.startsWith("https://maps.")) return p === academyContact.mapUrl ? <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Газрын зураг нээх</a> : p
         const path = p.replace(/^https:\/\/(?:www\.)?winacademy\.mn/, "")
         return <a key={i} href={path} className="break-all font-semibold underline">{path.startsWith("/enroll") ? "Онлайнаар элсэх" : `winacademy.mn${path}`}</a>
       })}
