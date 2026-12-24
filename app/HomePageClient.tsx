@@ -251,7 +251,7 @@ export default function HomePageClient({ featuredCourses, session, inPersonProgr
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 w-full">
-                  <Link href="/courses" className="flex-1">
+                  <Link href="/in-person" className="flex-1">
                     <Button className="w-full bg-[#FF344A] hover:bg-[#E02A3C] text-white text-sm sm:text-base px-4 sm:px-6 py-3 transition-all duration-300 hover:shadow-lg hover:scale-105">
                       {t("home.hero.startLearning")}
                     </Button>
